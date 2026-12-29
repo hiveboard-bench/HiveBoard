@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot name="hb_006_mustard_bottle">
+  <!-- HiveBoard v1.0 URDF | Units: SI (m, kg, kg*m^2) | Footprint: 1-hex (1 cell(s)) | Socket clearance X/Y per side: 0.1765/0.1530 mm | Board normal: +z -->
+  <link name="hb_006_mustard_bottle_link">
+    <inertial>
+      <origin xyz="-0.00000000 0.00000000 0.06212583" rpy="0 0 0"/>
+      <mass value="0.23813042"/>
+      <inertia ixx="3.4781979938e-04" ixy="-1.5806236146e-14" ixz="7.5434477690e-15" iyy="3.6888809624e-04" iyz="-4.3433460418e-15" izz="7.9059434732e-05"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/hb_006_mustard_bottle_link_visual.obj" scale="1 1 1"/>
+      </geometry>
+      <material name="hb_006_mustard_bottle_link_hiveboard_pla">
+        <color rgba="0.8800 0.6800 0.1400 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/hb_006_mustard_bottle_link_collision.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+  </link>
+  <link name="hiveboard_socket_origin"/>
+  <joint name="hiveboard_socket_origin_joint" type="fixed">
+    <parent link="hb_006_mustard_bottle_link"/>
+    <child link="hiveboard_socket_origin"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+  <link name="hiveboard_mount_plane"/>
+  <joint name="hiveboard_mount_plane_joint" type="fixed">
+    <parent link="hb_006_mustard_bottle_link"/>
+    <child link="hiveboard_mount_plane"/>
+    <origin xyz="0.000000 0.000000 0.015000" rpy="0 0 0"/>
+  </joint>
+</robot>

@@ -1,0 +1,7 @@
+# HiveBoard Simulation Visual Material
+newmtl base_pla
+Kd 0.320000 0.400000 0.500000
+Ka 0.100000 0.100000 0.100000
+Ks 0.250000 0.250000 0.250000
+Ns 40.0
+d 1.0

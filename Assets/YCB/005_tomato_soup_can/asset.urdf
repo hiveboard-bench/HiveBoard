@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot name="hb_005_tomato_soup_can">
+  <!-- HiveBoard v1.0 URDF | Units: SI (m, kg, kg*m^2) | Footprint: 1-hex (1 cell(s)) | Socket clearance X/Y per side: 0.1765/0.1530 mm | Board normal: +z -->
+  <link name="hb_005_tomato_soup_can_link">
+    <inertial>
+      <origin xyz="0.00000000 0.00000000 0.06025003" rpy="0 0 0"/>
+      <mass value="0.37713042"/>
+      <inertia ixx="4.7936401303e-04" ixy="3.0246651218e-21" ixz="5.0492489753e-21" iyy="4.7936410038e-04" iyz="-1.5192358473e-20" izz="2.1037010979e-04"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/hb_005_tomato_soup_can_link_visual.obj" scale="1 1 1"/>
+      </geometry>
+      <material name="hb_005_tomato_soup_can_link_hiveboard_pla">
+        <color rgba="0.7600 0.2200 0.2000 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/hb_005_tomato_soup_can_link_collision.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+  </link>
+  <link name="hiveboard_socket_origin"/>
+  <joint name="hiveboard_socket_origin_joint" type="fixed">
+    <parent link="hb_005_tomato_soup_can_link"/>
+    <child link="hiveboard_socket_origin"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+  <link name="hiveboard_mount_plane"/>
+  <joint name="hiveboard_mount_plane_joint" type="fixed">
+    <parent link="hb_005_tomato_soup_can_link"/>
+    <child link="hiveboard_mount_plane"/>
+    <origin xyz="0.000000 0.000000 0.015000" rpy="0 0 0"/>
+  </joint>
+</robot>

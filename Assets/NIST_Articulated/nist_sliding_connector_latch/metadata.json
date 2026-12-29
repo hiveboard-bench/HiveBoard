@@ -1,0 +1,215 @@
+{
+  "schema_version": "hiveboard-articulated-asset-v1.0",
+  "asset_name": "nist_sliding_connector_latch",
+  "articulated": true,
+  "dof_count": 2,
+  "hiveboard_base": {
+    "source_file": "Base.stl",
+    "sha256": "b66331a6df6c97566682f92300cc66223f490d1959dedb6fc010e06a31a4024c",
+    "detected_source_units": "mm",
+    "orientation": "pointy_x",
+    "footprint_name": "2-hex",
+    "cells_axial": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "cell_centers_mm": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        86.60254037844386
+      ]
+    ],
+    "cell_count": 2,
+    "honeycomb_pitch_mm": 86.60254037844386,
+    "socket_cavity_span_x_mm": 88.45299461620749,
+    "socket_cavity_span_y_mm": 76.60254037844386,
+    "socket_clearance_x_per_side_mm": 0.1765,
+    "socket_clearance_y_per_side_mm": 0.153,
+    "socket_clearance_x_total_mm": 0.353,
+    "socket_clearance_y_total_mm": 0.306,
+    "plug_span_x_mm": 88.0999946162075,
+    "plug_span_y_mm": 76.29654037844386,
+    "point_to_point_x_mm": 88.0999946162075,
+    "flat_to_flat_y_mm": 76.29654037844386,
+    "circumradius_mm": 44.04999730810375,
+    "inradius_mm": 38.14827018922193,
+    "plug_height_z_mm": 15.0,
+    "deck_thickness_mm": 4.0,
+    "height_z_mm": 19.0,
+    "bottom_plane_z_mm": 0.0,
+    "top_mounting_plane_z_mm": 19.0,
+    "cluster_mount_center_xy_mm": [
+      0.0,
+      43.30127018922193
+    ],
+    "vertex_count": 41,
+    "edge_count": 117,
+    "triangle_count": 78,
+    "euler_characteristic": 2,
+    "is_watertight": true,
+    "is_winding_consistent": true,
+    "bounds_min_mm": [
+      -44.04999542236328,
+      -38.14826965332031,
+      0.0
+    ],
+    "bounds_max_mm": [
+      44.04999542236328,
+      124.75080871582031,
+      19.0
+    ],
+    "centroid_mm": [
+      4.0155100088522707e-16,
+      43.30126953125,
+      9.56623796072134
+    ],
+    "volume_mm3": 193276.10784233292,
+    "surface_area_mm2": 30813.226089723306
+  },
+  "links": [
+    {
+      "name": "connector_base",
+      "is_virtual": false,
+      "mass_kg": 0.08653833559050979,
+      "center_of_mass_m": [
+        -2.169025129957752e-18,
+        0.0378467012203748,
+        0.013224929201765932
+      ],
+      "is_positive_definite": true
+    },
+    {
+      "name": "connector_plug",
+      "is_virtual": false,
+      "mass_kg": 0.035,
+      "center_of_mass_m": [
+        -1.703507413999954e-19,
+        0.013349199402769905,
+        0.011844642949080985
+      ],
+      "is_positive_definite": true
+    },
+    {
+      "name": "latch_bail",
+      "is_virtual": false,
+      "mass_kg": 0.02,
+      "center_of_mass_m": [
+        -5.439932626711004e-19,
+        0.017328072153325817,
+        0.010202931228861336
+      ],
+      "is_positive_definite": true
+    }
+  ],
+  "joints": [
+    {
+      "name": "connector_slide_joint",
+      "type": "prismatic",
+      "parent": "connector_base",
+      "child": "connector_plug",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "origin_xyz_m": [
+        0.0,
+        0.018000000000000002,
+        0.0235
+      ],
+      "lower": 0.0,
+      "upper": 0.044,
+      "damping": 0.1,
+      "friction": 0.08,
+      "mimic_joint": null,
+      "mimic_multiplier": null
+    },
+    {
+      "name": "latch_lever_joint",
+      "type": "revolute",
+      "parent": "connector_base",
+      "child": "latch_bail",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "origin_xyz_m": [
+        0.0,
+        0.006,
+        0.041
+      ],
+      "lower": 0.0,
+      "upper": 1.0471975511965976,
+      "damping": 0.02,
+      "friction": 0.015,
+      "mimic_joint": null,
+      "mimic_multiplier": null
+    }
+  ],
+  "printable_parts": {
+    "base": {
+      "file": "stl/base_printable.stl",
+      "triangles": 312,
+      "is_watertight": true,
+      "euler_number": 2,
+      "volume_mm3": 232629.93438309085,
+      "extents_mm": [
+        88.09999084472656,
+        162.89907836914062,
+        48.5
+      ]
+    },
+    "connector_plug": {
+      "file": "stl/connector_plug_printable.stl",
+      "triangles": 52,
+      "is_watertight": true,
+      "euler_number": 2,
+      "volume_mm3": 38846.0,
+      "extents_mm": [
+        34.0,
+        54.0,
+        30.0
+      ]
+    },
+    "latch_bail": {
+      "file": "stl/latch_bail_printable.stl",
+      "triangles": 84,
+      "is_watertight": true,
+      "euler_number": 2,
+      "volume_mm3": 7096.0,
+      "extents_mm": [
+        63.0,
+        26.5,
+        23.0
+      ]
+    }
+  },
+  "task_protocol": {
+    "benchmark_inspiration": "NIST Assembly Task Board #1 \u2014 Electrical Connector + Locking Latch",
+    "stages": [
+      "1. Unlatch locking bail (latch_lever_joint -> 60 deg)",
+      "2. Slide rectangular connector plug fully into receptacle (connector_slide_joint -> 0.0 m)",
+      "3. Engage locking bail flush over plug (latch_lever_joint -> 0 deg)"
+    ],
+    "slide_stroke_mm": 44.0,
+    "latch_throw_deg": 60.0,
+    "recommended_infill": "25% PLA (base flat, plug & bail flat)"
+  },
+  "files": {
+    "asset_urdf": "asset.urdf",
+    "asset_usda": "asset.usda",
+    "asset_mjcf": "asset.xml",
+    "metadata_json": "metadata.json"
+  }
+}

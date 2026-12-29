@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mujoco model="hb_005_tomato_soup_can">
+  <compiler angle="radian" meshdir="meshes" autolimits="true" eulerseq="xyz"/>
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
+  <asset>
+    <mesh name="hb_005_tomato_soup_can_link_vis_mesh" file="hb_005_tomato_soup_can_link_visual.obj" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh" file="hb_005_tomato_soup_can_link_collision.stl" scale="1 1 1"/>
+    <material name="hb_005_tomato_soup_can_link_hiveboard_pla" rgba="0.7600 0.2200 0.2000 1.0" specular="0.25" shininess="0.3"/>
+  </asset>
+  <worldbody>
+    <body name="hb_005_tomato_soup_can_link">
+      <freejoint name="hb_005_tomato_soup_can_link_freejoint"/>
+      <inertial pos="0.00000000 0.00000000 0.06025003" mass="0.37713042" fullinertia="4.7936401303e-04 4.7936410038e-04 2.1037010979e-04 3.0246651218e-21 5.0492489753e-21 -1.5192358473e-20"/>
+      <geom name="hb_005_tomato_soup_can_link_visual" type="mesh" mesh="hb_005_tomato_soup_can_link_vis_mesh" material="hb_005_tomato_soup_can_link_hiveboard_pla" contype="0" conaffinity="0" group="1"/>
+      <geom name="hb_005_tomato_soup_can_link_collision" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <site name="hiveboard_socket_origin" pos="0 0 0" size="0.003"/>
+      <site name="hiveboard_mount_plane" pos="0.000000 0.000000 0.015000" size="0.003"/>
+    </body>
+  </worldbody>
+</mujoco>

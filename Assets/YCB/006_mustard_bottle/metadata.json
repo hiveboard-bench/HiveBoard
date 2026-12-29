@@ -1,0 +1,259 @@
+{
+  "schema_version": "hiveboard-asset-v1.0",
+  "asset_name": "006_mustard_bottle",
+  "articulated": false,
+  "input": {
+    "source_path": "procedural_ycb:006_mustard_bottle",
+    "resolved_input_units": "mm"
+  },
+  "config": {
+    "footprint": "1-hex",
+    "orientation_mode": "pca_xy",
+    "scale_mode": "none",
+    "clearance_margin_mm": 3.0,
+    "collar_height_mm": 0.0,
+    "collar_bevel_mm": 1.0,
+    "mounting_embed_mm": 0.25,
+    "collision_mode": "base_plus_asset_hull",
+    "board_normal": "+z",
+    "material_density_kg_m3": 1240.0,
+    "infill_factor": 0.3,
+    "object_density_kg_m3": null,
+    "object_mass_kg": 0.21,
+    "target_mass_kg": null,
+    "inertia_mode": "two_material_composite"
+  },
+  "hiveboard_base": {
+    "source_file": "Base.stl",
+    "sha256": "b66331a6df6c97566682f92300cc66223f490d1959dedb6fc010e06a31a4024c",
+    "detected_source_units": "mm",
+    "orientation": "pointy_x",
+    "footprint_name": "1-hex",
+    "cells_axial": [
+      [
+        0,
+        0
+      ]
+    ],
+    "cell_centers_mm": [
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "cell_count": 1,
+    "honeycomb_pitch_mm": 86.60254037844386,
+    "socket_cavity_span_x_mm": 88.45299461620749,
+    "socket_cavity_span_y_mm": 76.60254037844386,
+    "socket_clearance_x_per_side_mm": 0.1765,
+    "socket_clearance_y_per_side_mm": 0.153,
+    "socket_clearance_x_total_mm": 0.353,
+    "socket_clearance_y_total_mm": 0.306,
+    "plug_span_x_mm": 88.0999946162075,
+    "plug_span_y_mm": 76.29654037844386,
+    "point_to_point_x_mm": 88.0999946162075,
+    "flat_to_flat_y_mm": 76.29654037844386,
+    "circumradius_mm": 44.04999730810375,
+    "inradius_mm": 38.14827018922193,
+    "plug_height_z_mm": 15.0,
+    "deck_thickness_mm": 0.0,
+    "height_z_mm": 15.0,
+    "bottom_plane_z_mm": 0.0,
+    "top_mounting_plane_z_mm": 15.0,
+    "cluster_mount_center_xy_mm": [
+      0.0,
+      0.0
+    ],
+    "vertex_count": 12,
+    "edge_count": 30,
+    "triangle_count": 20,
+    "euler_characteristic": 2,
+    "is_watertight": true,
+    "is_winding_consistent": true,
+    "bounds_min_mm": [
+      -44.04999730810375,
+      -38.14827018922193,
+      0.0
+    ],
+    "bounds_max_mm": [
+      44.04999730810375,
+      38.14827018922193,
+      15.0
+    ],
+    "centroid_mm": [
+      5.131633581165364e-16,
+      0.0,
+      7.5
+    ],
+    "volume_mm3": 75619.40396148183,
+    "surface_area_mm2": 14047.079339390495
+  },
+  "normalization": {
+    "orientation_matrix_4x4": [
+      [
+        -1.0,
+        -2.3637792432014807e-13,
+        0.0,
+        0.0
+      ],
+      [
+        2.3637792432014807e-13,
+        -1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "footprint_name": "1-hex",
+    "cell_count": 1,
+    "scale_mode": "none",
+    "uniform_scale_applied": 1.0,
+    "allowed_inradius_mm": 35.14827018922193,
+    "required_inradius_mm": 26.54610218565227,
+    "min_hex_wall_clearance_mm": 11.602168003569663,
+    "requested_clearance_margin_mm": 3.0,
+    "fits_footprint": true,
+    "fits_single_hex_cell": true,
+    "meets_clearance_margin": true,
+    "nominal_asset_mount_z_mm": 15.0,
+    "boolean_embed_mm": 0.25,
+    "mounted_asset_bounds_min_mm": [
+      -27.0,
+      -18.0,
+      14.75
+    ],
+    "mounted_asset_bounds_max_mm": [
+      27.0,
+      18.0,
+      152.75
+    ]
+  },
+  "combined_geometry": {
+    "units_printable_stl": "mm",
+    "units_simulation": "m",
+    "vertex_count": 242,
+    "triangle_count": 480,
+    "collision_triangle_count": 204,
+    "connected_components": 1,
+    "is_watertight": true,
+    "is_winding_consistent": true,
+    "collision_is_watertight": true,
+    "euler_number": 2,
+    "base_footprint_preserved": true,
+    "bottom_seating_span_mm": [
+      88.09999084472656,
+      76.29653930664062
+    ],
+    "bounds_min_mm": [
+      -44.04999542236328,
+      -38.14826965332031,
+      0.0
+    ],
+    "bounds_max_mm": [
+      44.04999542236328,
+      38.14826965332031,
+      152.75
+    ],
+    "extents_mm": [
+      88.09999084472656,
+      76.29653930664062,
+      152.75
+    ],
+    "bounds_min_m": [
+      -0.044049995422363285,
+      -0.03814826965332031,
+      0.0
+    ],
+    "bounds_max_m": [
+      0.044049995422363285,
+      0.03814826965332031,
+      0.15275
+    ],
+    "extents_m": [
+      0.08809999084472657,
+      0.07629653930664063,
+      0.15275
+    ],
+    "surface_area_mm2": 30539.140618473066,
+    "volume_mm3": 254978.10597290238
+  },
+  "inertial": {
+    "volume_m3": 0.00025539548104542106,
+    "volume_cm3": 255.39548104542106,
+    "mass_kg": 0.23813041827367123,
+    "density_effective_kg_m3": 932.3987147263608,
+    "center_of_mass_m": [
+      -5.886746809686977e-13,
+      3.356362002049327e-13,
+      0.06212582912172599
+    ],
+    "center_of_mass_mm": [
+      -5.886746809686977e-10,
+      3.3563620020493267e-10,
+      62.12582912172599
+    ],
+    "inertia_tensor_com_kg_m2": [
+      [
+        0.0003478197993802243,
+        -1.5806236146080843e-14,
+        7.543447769019286e-15
+      ],
+      [
+        -1.5806236146080843e-14,
+        0.00036888809624374393,
+        -4.343346041832824e-15
+      ],
+      [
+        7.543447769019286e-15,
+        -4.343346041832824e-15,
+        7.90594347321071e-05
+      ]
+    ],
+    "ixx": 0.0003478197993802243,
+    "ixy": -1.5806236146080843e-14,
+    "ixz": 7.543447769019286e-15,
+    "iyy": 0.00036888809624374393,
+    "iyz": -4.343346041832824e-15,
+    "izz": 7.90594347321071e-05,
+    "principal_moments_kg_m2": [
+      7.905943473210711e-05,
+      0.0003478197993802243,
+      0.0003688880962437438
+    ],
+    "principal_axes_quat_wxyz": [
+      0.4999999998091702,
+      0.5000000001767961,
+      -0.49999999981571086,
+      0.5000000001983228
+    ],
+    "is_symmetric": true,
+    "is_positive_definite": true,
+    "satisfies_triangle_inequality": true
+  },
+  "inertial_breakdown": {
+    "mode": "two_material_composite",
+    "base_pla_mass_kg": 0.02813041827367124,
+    "object_mass_kg": 0.21
+  },
+  "files": {
+    "combined_printable_stl": "combined_printable.stl",
+    "asset_visual_obj": "meshes/hb_006_mustard_bottle_link_visual.obj",
+    "asset_visual_mtl": "meshes/hb_006_mustard_bottle_link_visual.mtl",
+    "asset_collision_stl": "meshes/hb_006_mustard_bottle_link_collision.stl",
+    "asset_urdf": "asset.urdf",
+    "asset_usda": "asset.usda",
+    "asset_mjcf": "asset.xml",
+    "metadata_json": "metadata.json"
+  }
+}

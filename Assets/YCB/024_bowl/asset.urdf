@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot name="hb_024_bowl">
+  <!-- HiveBoard v1.0 URDF | Units: SI (m, kg, kg*m^2) | Footprint: 3-hex-triangle (3 cell(s)) | Socket clearance X/Y per side: 0.1765/0.1530 mm | Board normal: +z -->
+  <link name="hb_024_bowl_link">
+    <inertial>
+      <origin xyz="0.02500000 0.04330127 0.02765831" rpy="0 0 0"/>
+      <mass value="0.25592976"/>
+      <inertia ixx="5.2311915908e-04" ixy="-8.2014040249e-13" ixz="-2.1732068894e-12" iyy="5.2311950817e-04" iyz="-1.3857227519e-12" izz="8.3942799852e-04"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/hb_024_bowl_link_visual.obj" scale="1 1 1"/>
+      </geometry>
+      <material name="hb_024_bowl_link_hiveboard_pla">
+        <color rgba="0.2800 0.5800 0.4400 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/hb_024_bowl_link_collision.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+  </link>
+  <link name="hiveboard_socket_origin"/>
+  <joint name="hiveboard_socket_origin_joint" type="fixed">
+    <parent link="hb_024_bowl_link"/>
+    <child link="hiveboard_socket_origin"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+  <link name="hiveboard_mount_plane"/>
+  <joint name="hiveboard_mount_plane_joint" type="fixed">
+    <parent link="hb_024_bowl_link"/>
+    <child link="hiveboard_mount_plane"/>
+    <origin xyz="0.025000 0.043301 0.019000" rpy="0 0 0"/>
+  </joint>
+</robot>

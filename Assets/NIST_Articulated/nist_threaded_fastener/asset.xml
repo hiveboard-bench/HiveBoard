@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mujoco model="nist_threaded_fastener">
+  <compiler angle="radian" meshdir="meshes" autolimits="true" eulerseq="xyz"/>
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
+  <asset>
+    <mesh name="fastener_base_vis_mesh" file="fastener_base_visual.obj" scale="1 1 1"/>
+    <material name="fastener_base_base_pla" rgba="0.3400 0.4200 0.5200 1.0" specular="0.25" shininess="0.3"/>
+    <material name="rot_pivot_hiveboard_pla" rgba="0.6800 0.7200 0.7800 1.0" specular="0.25" shininess="0.3"/>
+    <mesh name="m16_nut_vis_mesh" file="m16_nut_visual.obj" scale="1 1 1"/>
+    <mesh name="m16_nut_col_mesh" file="m16_nut_collision.stl" scale="1 1 1"/>
+    <material name="m16_nut_m16_nut_pla" rgba="0.7600 0.5600 0.2200 1.0" specular="0.25" shininess="0.3"/>
+  </asset>
+  <worldbody>
+    <body name="fastener_base">
+      <inertial pos="-0.00000000 0.00000000 0.01012651" mass="0.03204524" fullinertia="1.4255424305e-05 1.4255511001e-05 2.3045275038e-05 -1.5268004104e-18 1.9060606998e-17 -1.3744232725e-17"/>
+      <geom name="fastener_base_visual" type="mesh" mesh="fastener_base_vis_mesh" material="fastener_base_base_pla" contype="0" conaffinity="0" group="1"/>
+      <geom name="fastener_base_col_0" pos="0.000000 0.000000 0.007500" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="box" size="0.038000 0.038000 0.007500"/>
+      <geom name="fastener_base_col_1" pos="0.000000 0.000000 0.017500" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="cylinder" size="0.017000 0.002500"/>
+      <geom name="fastener_base_col_2" pos="0.000000 0.000000 0.037000" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="cylinder" size="0.008000 0.017000"/>
+      <site name="hiveboard_socket_origin" pos="0 0 0" size="0.003"/>
+      <site name="hiveboard_mount_plane" pos="0.000000 0.000000 0.015000" size="0.003"/>
+      <body name="rot_pivot" pos="0.00000000 0.00000000 0.02020000">
+        <joint name="RevoluteJoint" type="hinge" axis="0.000000 0.000000 1.000000" damping="0.010000" frictionloss="0.008000" limited="false"/>
+        <inertial pos="0.00000000 0.00000000 0.00000000" mass="0.00500000" fullinertia="1.0000000000e-06 1.0000000000e-06 1.0000000000e-06 0.0000000000e+00 0.0000000000e+00 0.0000000000e+00"/>
+        <body name="m16_nut" pos="0.00000000 0.00000000 0.00000000">
+          <joint name="PrismaticJoint" type="slide" axis="0.000000 0.000000 1.000000" damping="0.050000" frictionloss="0.030000" limited="true" range="0.000000 0.022000"/>
+          <inertial pos="0.00000000 0.00000000 0.00700000" mass="0.02500000" fullinertia="1.8410316412e-06 1.8410315782e-06 2.8653965528e-06 8.6874649784e-23 4.0602300949e-23 -2.5376438093e-23"/>
+          <geom name="m16_nut_visual" type="mesh" mesh="m16_nut_vis_mesh" material="m16_nut_m16_nut_pla" contype="0" conaffinity="0" group="1"/>
+          <geom name="m16_nut_collision" type="mesh" mesh="m16_nut_col_mesh" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <contact>
+    <exclude body1="fastener_base" body2="rot_pivot"/>
+    <exclude body1="m16_nut" body2="rot_pivot"/>
+    <exclude body1="fastener_base" body2="m16_nut"/>
+  </contact>
+</mujoco>

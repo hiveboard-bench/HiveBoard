@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot name="hb_035_power_drill">
+  <!-- HiveBoard v1.0 URDF | Units: SI (m, kg, kg*m^2) | Footprint: 2-hex (2 cell(s)) | Socket clearance X/Y per side: 0.1765/0.1530 mm | Board normal: +z -->
+  <link name="hb_035_power_drill_link">
+    <inertial>
+      <origin xyz="0.00000000 0.03130069 0.08403696" rpy="0 0 0"/>
+      <mass value="0.59664162"/>
+      <inertia ixx="2.1916241287e-03" ixy="-9.6314628714e-14" ixz="1.1138343818e-13" iyy="1.6302691182e-03" iyz="-2.6729925220e-06" izz="7.7982445788e-04"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/hb_035_power_drill_link_visual.obj" scale="1 1 1"/>
+      </geometry>
+      <material name="hb_035_power_drill_link_hiveboard_pla">
+        <color rgba="0.8200 0.2600 0.1800 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/hb_035_power_drill_link_collision.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+  </link>
+  <link name="hiveboard_socket_origin"/>
+  <joint name="hiveboard_socket_origin_joint" type="fixed">
+    <parent link="hb_035_power_drill_link"/>
+    <child link="hiveboard_socket_origin"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+  <link name="hiveboard_mount_plane"/>
+  <joint name="hiveboard_mount_plane_joint" type="fixed">
+    <parent link="hb_035_power_drill_link"/>
+    <child link="hiveboard_mount_plane"/>
+    <origin xyz="0.000000 0.043301 0.019000" rpy="0 0 0"/>
+  </joint>
+</robot>

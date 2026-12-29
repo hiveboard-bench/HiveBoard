@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot name="nist_multi_peg_insertion">
+  <!-- HiveBoard v1.0 URDF | Units: SI (m, kg, kg*m^2) | Footprint: 1-hex (1 cell(s)) | Socket clearance X/Y per side: 0.1765/0.1530 mm | Board normal: +z -->
+  <link name="peg_block_base">
+    <inertial>
+      <origin xyz="-0.00002808 -0.00014020 0.01654105" rpy="0 0 0"/>
+      <mass value="0.05089038"/>
+      <inertia ixx="2.2976060304e-05" ixy="1.3777047391e-08" ixz="1.9234509349e-08" iyy="2.4578212927e-05" iyz="9.6029242247e-08" izz="3.3578338556e-05"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/peg_block_base_visual.obj" scale="1 1 1"/>
+      </geometry>
+      <material name="peg_block_base_base_pla">
+        <color rgba="0.3000 0.3800 0.4800 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.000000 0.000000 0.009500" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <box size="0.076000 0.076000 0.019000"/>
+      </geometry>
+    </collision>
+  </link>
+  <link name="round_peg">
+    <inertial>
+      <origin xyz="0.00000000 -0.00000000 0.02064314" rpy="0 0 0"/>
+      <mass value="0.02000000"/>
+      <inertia ixx="2.5695563489e-06" ixy="-3.5180208047e-24" ixz="4.6516052862e-23" iyy="2.5695563489e-06" iyz="2.8925948838e-23" izz="4.5442634177e-07"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/round_peg_visual.obj" scale="1 1 1"/>
+      </geometry>
+      <material name="round_peg_round_peg_pla">
+        <color rgba="0.8400 0.2800 0.2400 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/round_peg_collision.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+  </link>
+  <link name="square_peg">
+    <inertial>
+      <origin xyz="-0.00000000 -0.00000000 0.02029241" rpy="0 0 0"/>
+      <mass value="0.02000000"/>
+      <inertia ixx="2.5892848171e-06" ixy="-6.0291245216e-24" ixz="1.8841014130e-23" iyy="2.5892848171e-06" iyz="3.3913825434e-23" izz="4.7372818594e-07"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/square_peg_visual.obj" scale="1 1 1"/>
+      </geometry>
+      <material name="square_peg_square_peg_pla">
+        <color rgba="0.2400 0.6400 0.4200 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/square_peg_collision.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+  </link>
+  <link name="hex_peg">
+    <inertial>
+      <origin xyz="-0.00000000 0.00000000 0.02015286" rpy="0 0 0"/>
+      <mass value="0.02000000"/>
+      <inertia ixx="2.5905703645e-06" ixy="-9.6517625366e-24" ixz="-3.7864606874e-23" iyy="2.5905703609e-06" iyz="1.3363978897e-23" izz="4.7101648978e-07"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/hex_peg_visual.obj" scale="1 1 1"/>
+      </geometry>
+      <material name="hex_peg_hex_peg_pla">
+        <color rgba="0.8800 0.6600 0.1800 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/hex_peg_collision.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="round_peg_joint" type="prismatic">
+    <origin xyz="-0.01600000 0.00950000 0.01920000" rpy="0.00000000 0.00000000 0.00000000"/>
+    <parent link="peg_block_base"/>
+    <child link="round_peg"/>
+    <axis xyz="0.000000 0.000000 1.000000"/>
+    <limit lower="0.000000" upper="0.028000" effort="50.0000" velocity="0.5000"/>
+    <dynamics damping="0.080000" friction="0.050000"/>
+  </joint>
+  <joint name="square_peg_joint" type="prismatic">
+    <origin xyz="0.01600000 0.00950000 0.01920000" rpy="0.00000000 0.00000000 0.00000000"/>
+    <parent link="peg_block_base"/>
+    <child link="square_peg"/>
+    <axis xyz="0.000000 0.000000 1.000000"/>
+    <limit lower="0.000000" upper="0.028000" effort="50.0000" velocity="0.5000"/>
+    <dynamics damping="0.080000" friction="0.050000"/>
+  </joint>
+  <joint name="hex_peg_joint" type="prismatic">
+    <origin xyz="0.00000000 -0.01150000 0.01920000" rpy="0.00000000 0.00000000 0.00000000"/>
+    <parent link="peg_block_base"/>
+    <child link="hex_peg"/>
+    <axis xyz="0.000000 0.000000 1.000000"/>
+    <limit lower="0.000000" upper="0.028000" effort="50.0000" velocity="0.5000"/>
+    <dynamics damping="0.080000" friction="0.050000"/>
+  </joint>
+  <link name="hiveboard_socket_origin"/>
+  <joint name="hiveboard_socket_origin_joint" type="fixed">
+    <parent link="peg_block_base"/>
+    <child link="hiveboard_socket_origin"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+  <link name="hiveboard_mount_plane"/>
+  <joint name="hiveboard_mount_plane_joint" type="fixed">
+    <parent link="peg_block_base"/>
+    <child link="hiveboard_mount_plane"/>
+    <origin xyz="0.000000 0.000000 0.015000" rpy="0 0 0"/>
+  </joint>
+</robot>

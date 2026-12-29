@@ -1,0 +1,214 @@
+{
+  "schema_version": "hiveboard-articulated-asset-v1.0",
+  "asset_name": "nist_spur_gear_meshing",
+  "articulated": true,
+  "dof_count": 2,
+  "hiveboard_base": {
+    "source_file": "Base.stl",
+    "sha256": "b66331a6df6c97566682f92300cc66223f490d1959dedb6fc010e06a31a4024c",
+    "detected_source_units": "mm",
+    "orientation": "pointy_x",
+    "footprint_name": "2-hex",
+    "cells_axial": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "cell_centers_mm": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        86.60254037844386
+      ]
+    ],
+    "cell_count": 2,
+    "honeycomb_pitch_mm": 86.60254037844386,
+    "socket_cavity_span_x_mm": 88.45299461620749,
+    "socket_cavity_span_y_mm": 76.60254037844386,
+    "socket_clearance_x_per_side_mm": 0.1765,
+    "socket_clearance_y_per_side_mm": 0.153,
+    "socket_clearance_x_total_mm": 0.353,
+    "socket_clearance_y_total_mm": 0.306,
+    "plug_span_x_mm": 88.0999946162075,
+    "plug_span_y_mm": 76.29654037844386,
+    "point_to_point_x_mm": 88.0999946162075,
+    "flat_to_flat_y_mm": 76.29654037844386,
+    "circumradius_mm": 44.04999730810375,
+    "inradius_mm": 38.14827018922193,
+    "plug_height_z_mm": 15.0,
+    "deck_thickness_mm": 4.0,
+    "height_z_mm": 19.0,
+    "bottom_plane_z_mm": 0.0,
+    "top_mounting_plane_z_mm": 19.0,
+    "cluster_mount_center_xy_mm": [
+      0.0,
+      43.30127018922193
+    ],
+    "vertex_count": 41,
+    "edge_count": 117,
+    "triangle_count": 78,
+    "euler_characteristic": 2,
+    "is_watertight": true,
+    "is_winding_consistent": true,
+    "bounds_min_mm": [
+      -44.04999542236328,
+      -38.14826965332031,
+      0.0
+    ],
+    "bounds_max_mm": [
+      44.04999542236328,
+      124.75080871582031,
+      19.0
+    ],
+    "centroid_mm": [
+      4.0155100088522707e-16,
+      43.30126953125,
+      9.56623796072134
+    ],
+    "volume_mm3": 193276.10784233292,
+    "surface_area_mm2": 30813.226089723306
+  },
+  "links": [
+    {
+      "name": "gear_base",
+      "is_virtual": false,
+      "mass_kg": 0.07402776693329695,
+      "center_of_mass_m": [
+        1.0736408628733392e-18,
+        0.043301269517731396,
+        0.010113951596808396
+      ],
+      "is_positive_definite": true
+    },
+    {
+      "name": "driver_gear_14t",
+      "is_virtual": false,
+      "mass_kg": 0.025,
+      "center_of_mass_m": [
+        0.0009101234508819519,
+        8.014427185329394e-20,
+        0.00712739171944415
+      ],
+      "is_positive_definite": true
+    },
+    {
+      "name": "driven_gear_10t",
+      "is_virtual": false,
+      "mass_kg": 0.02,
+      "center_of_mass_m": [
+        6.085720488473271e-05,
+        9.377239845940165e-15,
+        0.00648513964388097
+      ],
+      "is_positive_definite": true
+    }
+  ],
+  "joints": [
+    {
+      "name": "driver_gear_joint",
+      "type": "continuous",
+      "parent": "gear_base",
+      "child": "driver_gear_14t",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "origin_xyz_m": [
+        0.0,
+        0.02230127018922193,
+        0.0223
+      ],
+      "lower": null,
+      "upper": null,
+      "damping": 0.015,
+      "friction": 0.01,
+      "mimic_joint": null,
+      "mimic_multiplier": null
+    },
+    {
+      "name": "driven_gear_joint",
+      "type": "continuous",
+      "parent": "gear_base",
+      "child": "driven_gear_10t",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "origin_xyz_m": [
+        0.0,
+        0.06430127018922192,
+        0.0223
+      ],
+      "lower": null,
+      "upper": null,
+      "damping": 0.015,
+      "friction": 0.01,
+      "mimic_joint": "driver_gear_joint",
+      "mimic_multiplier": -1.4
+    }
+  ],
+  "printable_parts": {
+    "base": {
+      "file": "stl/base_printable.stl",
+      "triangles": 478,
+      "is_watertight": true,
+      "euler_number": 2,
+      "volume_mm3": 198999.3734766047,
+      "extents_mm": [
+        88.09999084472656,
+        162.89907836914062,
+        42.0
+      ]
+    },
+    "driver_gear_14t": {
+      "file": "stl/driver_gear_14t_printable.stl",
+      "triangles": 540,
+      "is_watertight": true,
+      "euler_number": 0,
+      "volume_mm3": 22577.50364582518,
+      "extents_mm": [
+        55.29712677001953,
+        54.795814514160156,
+        31.0
+      ]
+    },
+    "driven_gear_10t": {
+      "file": "stl/driven_gear_10t_printable.stl",
+      "triangles": 404,
+      "is_watertight": true,
+      "euler_number": 0,
+      "volume_mm3": 10418.07541712278,
+      "extents_mm": [
+        40.497989654541016,
+        41.230770111083984,
+        16.5
+      ]
+    }
+  },
+  "task_protocol": {
+    "benchmark_inspiration": "NIST Assembly Task Board #1 \u2014 Gear Meshing",
+    "gear_module_mm": 3.5,
+    "driver_teeth": 14,
+    "driven_teeth": 10,
+    "gear_ratio": -1.4,
+    "center_distance_mm": 42.0,
+    "task_goal": "Grasp driver gear crank knob and rotate >= 360 deg smoothly with coupled driven gear meshing.",
+    "recommended_infill": "25% PLA (0.20 mm layer height, 4 perimeters)"
+  },
+  "files": {
+    "asset_urdf": "asset.urdf",
+    "asset_usda": "asset.usda",
+    "asset_mjcf": "asset.xml",
+    "metadata_json": "metadata.json"
+  }
+}

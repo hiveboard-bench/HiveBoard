@@ -1,0 +1,7 @@
+# HiveBoard Simulation Visual Material
+newmtl square_peg_pla
+Kd 0.240000 0.640000 0.420000
+Ka 0.100000 0.100000 0.100000
+Ks 0.250000 0.250000 0.250000
+Ns 40.0
+d 1.0

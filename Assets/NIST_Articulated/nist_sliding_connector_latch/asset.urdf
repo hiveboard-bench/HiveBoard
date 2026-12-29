@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot name="nist_sliding_connector_latch">
+  <!-- HiveBoard v1.0 URDF | Units: SI (m, kg, kg*m^2) | Footprint: 2-hex (2 cell(s)) | Socket clearance X/Y per side: 0.1765/0.1530 mm | Board normal: +z -->
+  <link name="connector_base">
+    <inertial>
+      <origin xyz="-0.00000000 0.03784670 0.01322493" rpy="0 0 0"/>
+      <mass value="0.08653834"/>
+      <inertia ixx="2.0104839737e-04" ixy="3.3808685855e-14" ixz="-1.5097080155e-21" iyy="4.2252079343e-05" iyz="1.0532416472e-05" izz="2.2481084472e-04"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/connector_base_visual.obj" scale="1 1 1"/>
+      </geometry>
+      <material name="connector_base_base_pla">
+        <color rgba="0.2800 0.3600 0.4600 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.000000 0.043301 0.009500" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <box size="0.076000 0.160000 0.019000"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.000000 -0.015000 0.033500" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <box size="0.048000 0.008000 0.030000"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.020500 0.058000 0.022250" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <box size="0.006000 0.088000 0.007000"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.020500 0.058000 0.022250" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <box size="0.006000 0.088000 0.007000"/>
+      </geometry>
+    </collision>
+  </link>
+  <link name="connector_plug">
+    <inertial>
+      <origin xyz="-0.00000000 0.01334920 0.01184464" rpy="0 0 0"/>
+      <mass value="0.03500000"/>
+      <inertia ixx="9.9714684325e-06" ixy="-1.5138591277e-22" ixz="2.0378872873e-23" iyy="4.7847482720e-06" iyz="-1.0153810468e-06" izz="1.1098581399e-05"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/connector_plug_visual.obj" scale="1 1 1"/>
+      </geometry>
+      <material name="connector_plug_connector_plug_pla">
+        <color rgba="0.2000 0.5600 0.7800 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/connector_plug_collision.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+  </link>
+  <link name="latch_bail">
+    <inertial>
+      <origin xyz="-0.00000000 0.01732807 0.01020293" rpy="0 0 0"/>
+      <mass value="0.02000000"/>
+      <inertia ixx="1.7429670060e-06" ixy="2.0035466147e-22" ixz="9.1070300670e-23" iyy="1.1299685585e-05" iyz="-5.4658279622e-07" izz="1.1066592206e-05"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/latch_bail_visual.obj" scale="1 1 1"/>
+      </geometry>
+      <material name="latch_bail_latch_bail_pla">
+        <color rgba="0.8800 0.3400 0.2200 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0.029000 0.010000 0.000000" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <box size="0.005000 0.024000 0.008000"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.029000 0.010000 0.000000" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <box size="0.005000 0.024000 0.008000"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.000000 0.020000 0.015000" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <box size="0.063000 0.009000 0.008000"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="connector_slide_joint" type="prismatic">
+    <origin xyz="0.00000000 0.01800000 0.02350000" rpy="0.00000000 0.00000000 0.00000000"/>
+    <parent link="connector_base"/>
+    <child link="connector_plug"/>
+    <axis xyz="0.000000 1.000000 0.000000"/>
+    <limit lower="0.000000" upper="0.044000" effort="60.0000" velocity="0.5000"/>
+    <dynamics damping="0.100000" friction="0.080000"/>
+  </joint>
+  <joint name="latch_lever_joint" type="revolute">
+    <origin xyz="0.00000000 0.00600000 0.04100000" rpy="0.00000000 0.00000000 0.00000000"/>
+    <parent link="connector_base"/>
+    <child link="latch_bail"/>
+    <axis xyz="1.000000 0.000000 0.000000"/>
+    <limit lower="0.000000" upper="1.047198" effort="30.0000" velocity="4.0000"/>
+    <dynamics damping="0.020000" friction="0.015000"/>
+  </joint>
+  <link name="hiveboard_socket_origin"/>
+  <joint name="hiveboard_socket_origin_joint" type="fixed">
+    <parent link="connector_base"/>
+    <child link="hiveboard_socket_origin"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+  <link name="hiveboard_mount_plane"/>
+  <joint name="hiveboard_mount_plane_joint" type="fixed">
+    <parent link="connector_base"/>
+    <child link="hiveboard_mount_plane"/>
+    <origin xyz="0.000000 0.043301 0.019000" rpy="0 0 0"/>
+  </joint>
+</robot>

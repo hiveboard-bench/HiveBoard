@@ -1,0 +1,7 @@
+# HiveBoard Simulation Visual Material
+newmtl driven_gear_pla
+Kd 0.180000 0.620000 0.580000
+Ka 0.100000 0.100000 0.100000
+Ks 0.250000 0.250000 0.250000
+Ns 40.0
+d 1.0

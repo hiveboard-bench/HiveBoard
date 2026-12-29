@@ -1,0 +1,169 @@
+{
+  "schema_version": "hiveboard-articulated-asset-v1.0",
+  "asset_name": "nist_rotary_valve_dial",
+  "articulated": true,
+  "dof_count": 1,
+  "hiveboard_base": {
+    "source_file": "Base.stl",
+    "sha256": "b66331a6df6c97566682f92300cc66223f490d1959dedb6fc010e06a31a4024c",
+    "detected_source_units": "mm",
+    "orientation": "pointy_x",
+    "footprint_name": "1-hex",
+    "cells_axial": [
+      [
+        0,
+        0
+      ]
+    ],
+    "cell_centers_mm": [
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "cell_count": 1,
+    "honeycomb_pitch_mm": 86.60254037844386,
+    "socket_cavity_span_x_mm": 88.45299461620749,
+    "socket_cavity_span_y_mm": 76.60254037844386,
+    "socket_clearance_x_per_side_mm": 0.1765,
+    "socket_clearance_y_per_side_mm": 0.153,
+    "socket_clearance_x_total_mm": 0.353,
+    "socket_clearance_y_total_mm": 0.306,
+    "plug_span_x_mm": 88.0999946162075,
+    "plug_span_y_mm": 76.29654037844386,
+    "point_to_point_x_mm": 88.0999946162075,
+    "flat_to_flat_y_mm": 76.29654037844386,
+    "circumradius_mm": 44.04999730810375,
+    "inradius_mm": 38.14827018922193,
+    "plug_height_z_mm": 15.0,
+    "deck_thickness_mm": 0.0,
+    "height_z_mm": 15.0,
+    "bottom_plane_z_mm": 0.0,
+    "top_mounting_plane_z_mm": 15.0,
+    "cluster_mount_center_xy_mm": [
+      0.0,
+      0.0
+    ],
+    "vertex_count": 12,
+    "edge_count": 30,
+    "triangle_count": 20,
+    "euler_characteristic": 2,
+    "is_watertight": true,
+    "is_winding_consistent": true,
+    "bounds_min_mm": [
+      -44.04999730810375,
+      -38.14827018922193,
+      0.0
+    ],
+    "bounds_max_mm": [
+      44.04999730810375,
+      38.14827018922193,
+      15.0
+    ],
+    "centroid_mm": [
+      5.131633581165364e-16,
+      0.0,
+      7.5
+    ],
+    "volume_mm3": 75619.40396148183,
+    "surface_area_mm2": 14047.079339390495
+  },
+  "links": [
+    {
+      "name": "dial_base",
+      "is_virtual": false,
+      "mass_kg": 0.03714413450781291,
+      "center_of_mass_m": [
+        -8.864511644710112e-05,
+        -1.2426370621383123e-19,
+        0.010424489666969164
+      ],
+      "is_positive_definite": true
+    },
+    {
+      "name": "rotary_dial",
+      "is_virtual": false,
+      "mass_kg": 0.025,
+      "center_of_mass_m": [
+        0.00020062720540223983,
+        -9.607826714971922e-14,
+        0.012084798174700038
+      ],
+      "is_positive_definite": true
+    }
+  ],
+  "joints": [
+    {
+      "name": "dial_revolute_joint",
+      "type": "revolute",
+      "parent": "dial_base",
+      "child": "rotary_dial",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "origin_xyz_m": [
+        0.0,
+        0.0,
+        0.0234
+      ],
+      "lower": -2.356194490192345,
+      "upper": 2.356194490192345,
+      "damping": 0.025,
+      "friction": 0.015,
+      "mimic_joint": null,
+      "mimic_multiplier": null
+    }
+  ],
+  "printable_parts": {
+    "base": {
+      "file": "stl/base_printable.stl",
+      "triangles": 388,
+      "is_watertight": true,
+      "euler_number": 2,
+      "volume_mm3": 99849.82394573362,
+      "extents_mm": [
+        88.09999084472656,
+        76.29653930664062,
+        31.25
+      ]
+    },
+    "rotary_dial": {
+      "file": "stl/rotary_dial_printable.stl",
+      "triangles": 268,
+      "is_watertight": true,
+      "euler_number": 2,
+      "volume_mm3": 18496.375046624904,
+      "extents_mm": [
+        47.0,
+        38.0,
+        31.0
+      ]
+    }
+  },
+  "task_protocol": {
+    "benchmark_inspiration": "NIST Assembly Task Board #2 \u2014 Calibrated Rotary Selector Dial",
+    "detent_angles_deg": [
+      -135,
+      -90,
+      -45,
+      0,
+      45,
+      90,
+      135
+    ],
+    "limits_deg": [
+      -135.0,
+      135.0
+    ],
+    "task_goal": "Rotate the T-wing dial from 0 deg to commanded index angle within +-3 deg.",
+    "recommended_infill": "30% PLA (torque component profile)"
+  },
+  "files": {
+    "asset_urdf": "asset.urdf",
+    "asset_usda": "asset.usda",
+    "asset_mjcf": "asset.xml",
+    "metadata_json": "metadata.json"
+  }
+}

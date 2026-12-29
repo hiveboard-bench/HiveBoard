@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mujoco model="hb_035_power_drill">
+  <compiler angle="radian" meshdir="meshes" autolimits="true" eulerseq="xyz"/>
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
+  <asset>
+    <mesh name="hb_035_power_drill_link_vis_mesh" file="hb_035_power_drill_link_visual.obj" scale="1 1 1"/>
+    <mesh name="hb_035_power_drill_link_col_mesh" file="hb_035_power_drill_link_collision.stl" scale="1 1 1"/>
+    <material name="hb_035_power_drill_link_hiveboard_pla" rgba="0.8200 0.2600 0.1800 1.0" specular="0.25" shininess="0.3"/>
+  </asset>
+  <worldbody>
+    <body name="hb_035_power_drill_link">
+      <freejoint name="hb_035_power_drill_link_freejoint"/>
+      <inertial pos="0.00000000 0.03130069 0.08403696" mass="0.59664162" fullinertia="2.1916241287e-03 1.6302691182e-03 7.7982445788e-04 -9.6314628714e-14 1.1138343818e-13 -2.6729925220e-06"/>
+      <geom name="hb_035_power_drill_link_visual" type="mesh" mesh="hb_035_power_drill_link_vis_mesh" material="hb_035_power_drill_link_hiveboard_pla" contype="0" conaffinity="0" group="1"/>
+      <geom name="hb_035_power_drill_link_collision" type="mesh" mesh="hb_035_power_drill_link_col_mesh" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <site name="hiveboard_socket_origin" pos="0 0 0" size="0.003"/>
+      <site name="hiveboard_mount_plane" pos="0.000000 0.043301 0.019000" size="0.003"/>
+    </body>
+  </worldbody>
+</mujoco>

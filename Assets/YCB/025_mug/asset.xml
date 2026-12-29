@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mujoco model="hb_025_mug">
+  <compiler angle="radian" meshdir="meshes" autolimits="true" eulerseq="xyz"/>
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
+  <asset>
+    <mesh name="hb_025_mug_link_vis_mesh" file="hb_025_mug_link_visual.obj" scale="1 1 1"/>
+    <mesh name="hb_025_mug_link_col_mesh" file="hb_025_mug_link_collision.stl" scale="1 1 1"/>
+    <material name="hb_025_mug_link_hiveboard_pla" rgba="0.1800 0.4800 0.6800 1.0" specular="0.25" shininess="0.3"/>
+  </asset>
+  <worldbody>
+    <body name="hb_025_mug_link">
+      <freejoint name="hb_025_mug_link_freejoint"/>
+      <inertial pos="0.00681111 0.00000000 0.03821512" mass="0.14613042" fullinertia="1.3062287205e-04 1.3887952637e-04 8.6013923795e-05 1.1610447959e-15 -6.0200207076e-06 -1.1313110000e-15"/>
+      <geom name="hb_025_mug_link_visual" type="mesh" mesh="hb_025_mug_link_vis_mesh" material="hb_025_mug_link_hiveboard_pla" contype="0" conaffinity="0" group="1"/>
+      <geom name="hb_025_mug_link_collision" type="mesh" mesh="hb_025_mug_link_col_mesh" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <site name="hiveboard_socket_origin" pos="0 0 0" size="0.003"/>
+      <site name="hiveboard_mount_plane" pos="0.000000 0.000000 0.015000" size="0.003"/>
+    </body>
+  </worldbody>
+</mujoco>
