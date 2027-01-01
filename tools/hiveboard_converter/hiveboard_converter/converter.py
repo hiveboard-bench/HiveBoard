@@ -15,14 +15,17 @@ import json
 from pathlib import Path
 from typing import Any, Literal, Sequence
 
+import numpy as np
 import trimesh
 
 from .base import (
     BaseSpecification,
     SocketTolerance,
+    build_base_convex_colliders_mm,
     build_cluster_base,
     build_transition_collar,
     cluster_major_axis_angle_rad,
+    cluster_min_wall_clearance_mm,
     ground_and_fit_to_cluster,
     select_auto_footprint,
 )
@@ -39,6 +42,7 @@ from .inertia import (
 )
 from .mesh_ops import (
     boolean_union_watertight,
+    decompose_convex_watertight_mm,
     load_input_mesh,
     normalize_orientation,
 )
@@ -85,7 +89,7 @@ class ConverterConfig:
     collar_bevel_mm: float = 1.0
     collar_radial_pad_mm: float = 1.5
     mounting_embed_mm: float = 0.25
-    collision_mode: Literal["base_plus_asset_hull", "convex_hull"] = "base_plus_asset_hull"
+    collision_mode: Literal["convex_decomposition", "base_plus_asset_hull", "convex_hull"] = "convex_decomposition"
     # Base PLA infill model (1.24 g/cm^3 * 0.30 effective infill ~= 28.1 g per single-cell base)
     material_density_kg_m3: float = DEFAULT_PLA_DENSITY_KG_M3
     infill_factor: float = DEFAULT_PLA_EFFECTIVE_INFILL
@@ -119,15 +123,76 @@ class ConversionResult:
     asset_mjcf: Path | None
     metadata_json: Path
     metadata: dict[str, Any]
+    asset_collision_stls: list[Path] = field(default_factory=list)
+
+
+def build_collision_meshes(
+    base_mesh_mm: trimesh.Trimesh,
+    base_spec: BaseSpecification,
+    asset_mesh_mm: trimesh.Trimesh,
+    combined_mesh_mm: trimesh.Trimesh,
+    collar_mesh_mm: trimesh.Trimesh | None = None,
+    mode: Literal["convex_decomposition", "base_plus_asset_hull", "convex_hull"] = "convex_decomposition",
+) -> list[trimesh.Trimesh]:
+    """Generate exact, watertight convex collision pieces in mm preserving cavities and hex sockets."""
+    if mode == "convex_hull":
+        hull = combined_mesh_mm.convex_hull.copy()
+        if hull.volume < 0.0:
+            hull.invert()
+        return [hull]
+
+    base_pieces = build_base_convex_colliders_mm(base_spec)
+    collar_pieces: list[trimesh.Trimesh] = []
+    if collar_mesh_mm is not None:
+        ch = collar_mesh_mm.convex_hull.copy()
+        if ch.volume < 0.0:
+            ch.invert()
+        collar_pieces.append(ch)
+
+    if mode == "base_plus_asset_hull":
+        asset_hull = asset_mesh_mm.convex_hull.copy()
+        if asset_hull.volume < 0.0:
+            asset_hull.invert()
+        return [*base_pieces, *collar_pieces, asset_hull]
+
+    if mode == "convex_decomposition":
+        asset_pieces = decompose_convex_watertight_mm(asset_mesh_mm)
+        # Harden thin floor slabs seated directly on the solid base top plane by extending
+        # their underside strictly inside the solid base interior (never changing any exterior
+        # asset or base surface), preventing thin-shell ball tunneling in soft-contact simulators.
+        z_mount = float(base_spec.top_mounting_plane_z_mm)
+        z_floor_min = float(base_spec.bottom_plane_z_mm) + 2.0
+        hardened_pieces: list[trimesh.Trimesh] = []
+        for piece in asset_pieces:
+            z0, z1 = float(piece.bounds[0, 2]), float(piece.bounds[1, 2])
+            thickness = z1 - z0
+            if (
+                z0 <= z_mount + 0.5
+                and thickness < 10.0
+                and z_floor_min < z0 - 1.0
+                and cluster_min_wall_clearance_mm(piece.vertices[:, :2], base_spec) >= 0.5
+            ):
+                z_ext = max(z_floor_min, z0 - 10.0)
+                bot_pts = piece.vertices.copy()
+                bot_pts[:, 2] = z_ext
+                thickened = trimesh.convex.convex_hull(np.vstack([piece.vertices, bot_pts]))
+                if thickened.is_watertight and thickened.volume < 0.0:
+                    thickened.invert()
+                hardened_pieces.append(thickened)
+            else:
+                hardened_pieces.append(piece)
+        return [*base_pieces, *collar_pieces, *hardened_pieces]
+
+    raise ValueError(f"Unsupported collision_mode: {mode}")
 
 
 def build_collision_mesh(
     base_mesh_mm: trimesh.Trimesh,
     asset_mesh_mm: trimesh.Trimesh,
     combined_mesh_mm: trimesh.Trimesh,
-    mode: Literal["base_plus_asset_hull", "convex_hull"] = "base_plus_asset_hull",
+    mode: Literal["convex_decomposition", "base_plus_asset_hull", "convex_hull"] = "base_plus_asset_hull",
 ) -> trimesh.Trimesh:
-    """Generate a low-poly, watertight collision mesh in mm preserving the socket step."""
+    """Backwards-compatible single-mesh collision helper (mm)."""
     if mode == "convex_hull":
         hull = combined_mesh_mm.convex_hull.copy()
         if hull.volume < 0.0:
@@ -138,6 +203,9 @@ def build_collision_mesh(
         if asset_hull.volume < 0.0:
             asset_hull.invert()
         return boolean_union_watertight([base_mesh_mm, asset_hull])
+    if mode == "convex_decomposition":
+        pieces = decompose_convex_watertight_mm(asset_mesh_mm)
+        return boolean_union_watertight([base_mesh_mm, *pieces])
     raise ValueError(f"Unsupported collision_mode: {mode}")
 
 
@@ -279,11 +347,13 @@ class HiveBoardConverter:
                 infill_factor=cfg.infill_factor,
             )
 
-        # 8. Socket-preserving collision mesh (mm)
-        collision_mm = build_collision_mesh(
+        # 8. Socket-preserving & cavity-preserving multi-piece convex colliders (mm)
+        collision_meshes_mm = build_collision_meshes(
             base_mesh_mm=base_mesh_mm,
+            base_spec=base_spec,
             asset_mesh_mm=mounted_asset_mm,
             combined_mesh_mm=combined_mm,
+            collar_mesh_mm=collar_mesh_mm,
             mode=cfg.collision_mode,
         )
 
@@ -300,10 +370,10 @@ class HiveBoardConverter:
                     name=link_name,
                     inertial=inertial,
                     visual_mesh_mm=combined_mm,
-                    collision_mesh_mm=collision_mm,
+                    collision_meshes_mm=collision_meshes_mm,
                     material_name="hiveboard_pla",
                     diffuse_rgb=cfg.diffuse_rgb,
-                    collision_approximation="convexDecomposition",
+                    collision_approximation="convexHull",
                 )
             ],
             joints=[],
@@ -324,7 +394,11 @@ class HiveBoardConverter:
         safe_link = sanitize_identifier(link_name)
         visual_obj_path = out_dir / "meshes" / f"{safe_link}_visual.obj"
         visual_mtl_path = out_dir / "meshes" / f"{safe_link}_visual.mtl"
-        collision_stl_path = out_dir / "meshes" / f"{safe_link}_collision.stl"
+        collision_stl_paths = [
+            out_dir / "meshes" / f"{safe_link}_col_{idx:02d}.stl"
+            for idx in range(len(collision_meshes_mm))
+        ]
+        collision_stl_path = collision_stl_paths[0]
         metadata_path = out_dir / "metadata.json"
 
         cb_min_mm = [float(x) for x in combined_mm.bounds[0]]
@@ -365,11 +439,12 @@ class HiveBoardConverter:
                 "units_simulation": "m",
                 "vertex_count": int(len(combined_mm.vertices)),
                 "triangle_count": int(len(combined_mm.faces)),
-                "collision_triangle_count": int(len(collision_mm.faces)),
+                "collision_piece_count": int(len(collision_meshes_mm)),
+                "collision_triangle_count": int(sum(len(cm.faces) for cm in collision_meshes_mm)),
                 "connected_components": int(connected_components),
                 "is_watertight": bool(combined_mm.is_watertight),
                 "is_winding_consistent": bool(combined_mm.is_winding_consistent),
-                "collision_is_watertight": bool(collision_mm.is_watertight),
+                "collision_is_watertight": bool(all(cm.is_watertight for cm in collision_meshes_mm)),
                 "euler_number": int(combined_mm.euler_number),
                 "base_footprint_preserved": base_preserved,
                 "bottom_seating_span_mm": [bottom_x_span, bottom_y_span],
@@ -393,6 +468,7 @@ class HiveBoardConverter:
                 "asset_visual_obj": f"meshes/{visual_obj_path.name}",
                 "asset_visual_mtl": f"meshes/{visual_mtl_path.name}",
                 "asset_collision_stl": f"meshes/{collision_stl_path.name}",
+                "asset_collision_stls": [f"meshes/{p.name}" for p in collision_stl_paths],
                 "asset_urdf": sim_paths["urdf"].name,
                 "asset_usda": sim_paths["usda"].name if "usda" in sim_paths else None,
                 "asset_mjcf": sim_paths["mjcf"].name if "mjcf" in sim_paths else None,
@@ -408,6 +484,7 @@ class HiveBoardConverter:
             asset_visual_obj=visual_obj_path,
             asset_visual_mtl=visual_mtl_path,
             asset_collision_stl=collision_stl_path,
+            asset_collision_stls=collision_stl_paths,
             asset_urdf=sim_paths["urdf"],
             asset_usda=sim_paths.get("usda"),
             asset_mjcf=sim_paths.get("mjcf"),

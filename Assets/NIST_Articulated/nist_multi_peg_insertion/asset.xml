@@ -2,49 +2,104 @@
 <mujoco model="nist_multi_peg_insertion">
   <compiler angle="radian" meshdir="meshes" autolimits="true" eulerseq="xyz"/>
   <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
+  <default>
+    <geom solref="0.004 1" solimp="0.95 0.99 0.001"/>
+    <joint solreflimit="0.004 1" solimplimit="0.95 0.99 0.001"/>
+  </default>
   <asset>
     <mesh name="peg_block_base_vis_mesh" file="peg_block_base_visual.obj" scale="1 1 1"/>
+    <mesh name="peg_block_base_col_mesh_00" file="peg_block_base_col_00.stl" scale="1 1 1"/>
+    <mesh name="peg_block_base_col_mesh_01" file="peg_block_base_col_01.stl" scale="1 1 1"/>
+    <mesh name="peg_block_base_col_mesh_02" file="peg_block_base_col_02.stl" scale="1 1 1"/>
+    <mesh name="peg_block_base_col_mesh_03" file="peg_block_base_col_03.stl" scale="1 1 1"/>
+    <mesh name="peg_block_base_col_mesh_04" file="peg_block_base_col_04.stl" scale="1 1 1"/>
+    <mesh name="peg_block_base_col_mesh_05" file="peg_block_base_col_05.stl" scale="1 1 1"/>
+    <mesh name="peg_block_base_col_mesh_06" file="peg_block_base_col_06.stl" scale="1 1 1"/>
+    <mesh name="peg_block_base_col_mesh_07" file="peg_block_base_col_07.stl" scale="1 1 1"/>
+    <mesh name="peg_block_base_col_mesh_08" file="peg_block_base_col_08.stl" scale="1 1 1"/>
+    <mesh name="peg_block_base_col_mesh_09" file="peg_block_base_col_09.stl" scale="1 1 1"/>
+    <mesh name="peg_block_base_col_mesh_10" file="peg_block_base_col_10.stl" scale="1 1 1"/>
+    <mesh name="peg_block_base_col_mesh_11" file="peg_block_base_col_11.stl" scale="1 1 1"/>
+    <mesh name="peg_block_base_col_mesh_12" file="peg_block_base_col_12.stl" scale="1 1 1"/>
+    <mesh name="peg_block_base_col_mesh_13" file="peg_block_base_col_13.stl" scale="1 1 1"/>
+    <mesh name="peg_block_base_col_mesh_14" file="peg_block_base_col_14.stl" scale="1 1 1"/>
+    <mesh name="peg_block_base_col_mesh_15" file="peg_block_base_col_15.stl" scale="1 1 1"/>
+    <mesh name="peg_block_base_col_mesh_16" file="peg_block_base_col_16.stl" scale="1 1 1"/>
+    <mesh name="peg_block_base_col_mesh_17" file="peg_block_base_col_17.stl" scale="1 1 1"/>
+    <mesh name="peg_block_base_col_mesh_18" file="peg_block_base_col_18.stl" scale="1 1 1"/>
+    <mesh name="peg_block_base_col_mesh_19" file="peg_block_base_col_19.stl" scale="1 1 1"/>
+    <mesh name="peg_block_base_col_mesh_20" file="peg_block_base_col_20.stl" scale="1 1 1"/>
+    <mesh name="peg_block_base_col_mesh_21" file="peg_block_base_col_21.stl" scale="1 1 1"/>
+    <mesh name="peg_block_base_col_mesh_22" file="peg_block_base_col_22.stl" scale="1 1 1"/>
     <material name="peg_block_base_base_pla" rgba="0.3000 0.3800 0.4800 1.0" specular="0.25" shininess="0.3"/>
     <mesh name="round_peg_vis_mesh" file="round_peg_visual.obj" scale="1 1 1"/>
-    <mesh name="round_peg_col_mesh" file="round_peg_collision.stl" scale="1 1 1"/>
     <material name="round_peg_round_peg_pla" rgba="0.8400 0.2800 0.2400 1.0" specular="0.25" shininess="0.3"/>
     <mesh name="square_peg_vis_mesh" file="square_peg_visual.obj" scale="1 1 1"/>
-    <mesh name="square_peg_col_mesh" file="square_peg_collision.stl" scale="1 1 1"/>
     <material name="square_peg_square_peg_pla" rgba="0.2400 0.6400 0.4200 1.0" specular="0.25" shininess="0.3"/>
     <mesh name="hex_peg_vis_mesh" file="hex_peg_visual.obj" scale="1 1 1"/>
-    <mesh name="hex_peg_col_mesh" file="hex_peg_collision.stl" scale="1 1 1"/>
+    <mesh name="hex_peg_col_mesh_00" file="hex_peg_col_00.stl" scale="1 1 1"/>
     <material name="hex_peg_hex_peg_pla" rgba="0.8800 0.6600 0.1800 1.0" specular="0.25" shininess="0.3"/>
   </asset>
   <worldbody>
     <body name="peg_block_base">
       <inertial pos="-0.00002808 -0.00014020 0.01654105" mass="0.05089038" fullinertia="2.2976060304e-05 2.4578212927e-05 3.3578338556e-05 1.3777047391e-08 1.9234509349e-08 9.6029242247e-08"/>
       <geom name="peg_block_base_visual" type="mesh" mesh="peg_block_base_vis_mesh" material="peg_block_base_base_pla" contype="0" conaffinity="0" group="1"/>
-      <geom name="peg_block_base_col_0" pos="0.000000 0.000000 0.009500" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="box" size="0.038000 0.038000 0.009500"/>
+      <geom name="peg_block_base_col_00" type="mesh" mesh="peg_block_base_col_mesh_00" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="peg_block_base_col_01" type="mesh" mesh="peg_block_base_col_mesh_01" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="peg_block_base_col_02" type="mesh" mesh="peg_block_base_col_mesh_02" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="peg_block_base_col_03" type="mesh" mesh="peg_block_base_col_mesh_03" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="peg_block_base_col_04" type="mesh" mesh="peg_block_base_col_mesh_04" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="peg_block_base_col_05" type="mesh" mesh="peg_block_base_col_mesh_05" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="peg_block_base_col_06" type="mesh" mesh="peg_block_base_col_mesh_06" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="peg_block_base_col_07" type="mesh" mesh="peg_block_base_col_mesh_07" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="peg_block_base_col_08" type="mesh" mesh="peg_block_base_col_mesh_08" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="peg_block_base_col_09" type="mesh" mesh="peg_block_base_col_mesh_09" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="peg_block_base_col_10" type="mesh" mesh="peg_block_base_col_mesh_10" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="peg_block_base_col_11" type="mesh" mesh="peg_block_base_col_mesh_11" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="peg_block_base_col_12" type="mesh" mesh="peg_block_base_col_mesh_12" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="peg_block_base_col_13" type="mesh" mesh="peg_block_base_col_mesh_13" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="peg_block_base_col_14" type="mesh" mesh="peg_block_base_col_mesh_14" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="peg_block_base_col_15" type="mesh" mesh="peg_block_base_col_mesh_15" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="peg_block_base_col_16" type="mesh" mesh="peg_block_base_col_mesh_16" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="peg_block_base_col_17" type="mesh" mesh="peg_block_base_col_mesh_17" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="peg_block_base_col_18" type="mesh" mesh="peg_block_base_col_mesh_18" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="peg_block_base_col_19" type="mesh" mesh="peg_block_base_col_mesh_19" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="peg_block_base_col_20" type="mesh" mesh="peg_block_base_col_mesh_20" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="peg_block_base_col_21" type="mesh" mesh="peg_block_base_col_mesh_21" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="peg_block_base_col_22" type="mesh" mesh="peg_block_base_col_mesh_22" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="peg_block_base_col_prim_00" pos="0.000000 0.000000 0.010000" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="box" size="0.028000 0.024000 0.009000"/>
+      <geom name="peg_block_base_col_prim_01" pos="0.000000 0.013000 0.030000" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="box" size="0.007000 0.011000 0.011000"/>
+      <geom name="peg_block_base_col_prim_02" pos="0.000000 -0.001000 0.030000" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="box" size="0.028000 0.003000 0.011000"/>
+      <geom name="peg_block_base_col_prim_03" pos="0.008600 0.013000 0.030000" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="box" size="0.001600 0.011000 0.011000"/>
+      <geom name="peg_block_base_col_prim_04" pos="0.024900 0.013000 0.030000" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="box" size="0.003100 0.011000 0.011000"/>
+      <geom name="peg_block_base_col_prim_05" pos="0.016000 0.002850 0.030000" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="box" size="0.005800 0.000850 0.011000"/>
+      <geom name="peg_block_base_col_prim_06" pos="0.016000 0.019650 0.030000" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="box" size="0.005800 0.004350 0.011000"/>
       <site name="hiveboard_socket_origin" pos="0 0 0" size="0.003"/>
       <site name="hiveboard_mount_plane" pos="0.000000 0.000000 0.015000" size="0.003"/>
-      <body name="round_peg" pos="-0.01600000 0.00950000 0.01920000">
-        <joint name="round_peg_joint" type="slide" axis="0.000000 0.000000 1.000000" damping="0.080000" frictionloss="0.050000" limited="true" range="0.000000 0.028000"/>
-        <inertial pos="0.00000000 -0.00000000 0.02064314" mass="0.02000000" fullinertia="2.5695563489e-06 2.5695563489e-06 4.5442634177e-07 -3.5180208047e-24 4.6516052862e-23 2.8925948838e-23"/>
-        <geom name="round_peg_visual" type="mesh" mesh="round_peg_vis_mesh" material="round_peg_round_peg_pla" contype="0" conaffinity="0" group="1"/>
-        <geom name="round_peg_collision" type="mesh" mesh="round_peg_col_mesh" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
-      </body>
-      <body name="square_peg" pos="0.01600000 0.00950000 0.01920000">
-        <joint name="square_peg_joint" type="slide" axis="0.000000 0.000000 1.000000" damping="0.080000" frictionloss="0.050000" limited="true" range="0.000000 0.028000"/>
-        <inertial pos="-0.00000000 -0.00000000 0.02029241" mass="0.02000000" fullinertia="2.5892848171e-06 2.5892848171e-06 4.7372818594e-07 -6.0291245216e-24 1.8841014130e-23 3.3913825434e-23"/>
-        <geom name="square_peg_visual" type="mesh" mesh="square_peg_vis_mesh" material="square_peg_square_peg_pla" contype="0" conaffinity="0" group="1"/>
-        <geom name="square_peg_collision" type="mesh" mesh="square_peg_col_mesh" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
-      </body>
-      <body name="hex_peg" pos="0.00000000 -0.01150000 0.01920000">
-        <joint name="hex_peg_joint" type="slide" axis="0.000000 0.000000 1.000000" damping="0.080000" frictionloss="0.050000" limited="true" range="0.000000 0.028000"/>
-        <inertial pos="-0.00000000 0.00000000 0.02015286" mass="0.02000000" fullinertia="2.5905703645e-06 2.5905703609e-06 4.7101648978e-07 -9.6517625366e-24 -3.7864606874e-23 1.3363978897e-23"/>
-        <geom name="hex_peg_visual" type="mesh" mesh="hex_peg_vis_mesh" material="hex_peg_hex_peg_pla" contype="0" conaffinity="0" group="1"/>
-        <geom name="hex_peg_collision" type="mesh" mesh="hex_peg_col_mesh" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
-      </body>
+    </body>
+    <body name="round_peg" pos="-0.01600000 0.00950000 0.01915000">
+      <freejoint name="round_peg_freejoint"/>
+      <inertial pos="-0.00000000 0.00000000 0.02101284" mass="0.02000000" fullinertia="2.6572893786e-06 2.6572893786e-06 4.5361677468e-07 -1.6526990902e-23 -6.1495780099e-23 6.0727082848e-23"/>
+      <geom name="round_peg_visual" type="mesh" mesh="round_peg_vis_mesh" material="round_peg_round_peg_pla" contype="0" conaffinity="0" group="1"/>
+      <geom name="round_peg_col_prim_00" pos="0.000000 0.000000 0.011100" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="cylinder" size="0.006000 0.011100"/>
+      <geom name="round_peg_col_prim_01" pos="0.000000 0.000000 0.024200" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="cylinder" size="0.008500 0.002000"/>
+      <geom name="round_peg_col_prim_02" pos="0.000000 0.000000 0.032200" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="cylinder" size="0.006800 0.007000"/>
+    </body>
+    <body name="square_peg" pos="0.01600000 0.00950000 0.01915000">
+      <freejoint name="square_peg_freejoint"/>
+      <inertial pos="-0.00000000 -0.00000000 0.02065555" mass="0.02000000" fullinertia="2.6772524586e-06 2.6772524586e-06 4.7297205985e-07 -1.2596858214e-23 -4.8720201622e-23 3.0010162216e-23"/>
+      <geom name="square_peg_visual" type="mesh" mesh="square_peg_vis_mesh" material="square_peg_square_peg_pla" contype="0" conaffinity="0" group="1"/>
+      <geom name="square_peg_col_prim_00" pos="0.000000 0.000000 0.011100" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="box" size="0.005500 0.005500 0.011100"/>
+      <geom name="square_peg_col_prim_01" pos="0.000000 0.000000 0.024200" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="cylinder" size="0.008500 0.002000"/>
+      <geom name="square_peg_col_prim_02" pos="0.000000 0.000000 0.032200" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="cylinder" size="0.006800 0.007000"/>
+    </body>
+    <body name="hex_peg" pos="0.00000000 -0.01150000 0.01915000">
+      <freejoint name="hex_peg_freejoint"/>
+      <inertial pos="-0.00000000 -0.00000000 0.02051341" mass="0.02000000" fullinertia="2.6785728766e-06 2.6785728730e-06 4.7026825393e-07 -1.4599373321e-24 2.6643856311e-23 4.7082978961e-23"/>
+      <geom name="hex_peg_visual" type="mesh" mesh="hex_peg_vis_mesh" material="hex_peg_hex_peg_pla" contype="0" conaffinity="0" group="1"/>
+      <geom name="hex_peg_col_00" type="mesh" mesh="hex_peg_col_mesh_00" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hex_peg_col_prim_00" pos="0.000000 0.000000 0.024200" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="cylinder" size="0.008500 0.002000"/>
+      <geom name="hex_peg_col_prim_01" pos="0.000000 0.000000 0.032200" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="cylinder" size="0.006800 0.007000"/>
     </body>
   </worldbody>
-  <contact>
-    <exclude body1="peg_block_base" body2="round_peg"/>
-    <exclude body1="peg_block_base" body2="square_peg"/>
-    <exclude body1="hex_peg" body2="peg_block_base"/>
-  </contact>
 </mujoco>

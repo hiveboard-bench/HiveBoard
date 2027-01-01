@@ -74,7 +74,11 @@ def _build_parser() -> argparse.ArgumentParser:
     p_conv.add_argument("--max-height-mm", type=float, default=None, help="Optional max asset height above deck (mm)")
     p_conv.add_argument("--collar-height-mm", type=float, default=0.0, help="Chamfered transition collar height (mm)")
     p_conv.add_argument("--collar-bevel-mm", type=float, default=1.0, help="Transition collar bevel (mm)")
-    p_conv.add_argument("--collision-mode", choices=["base_plus_asset_hull", "convex_hull"], default="base_plus_asset_hull")
+    p_conv.add_argument(
+        "--collision-mode",
+        choices=["convex_decomposition", "base_plus_asset_hull", "convex_hull"],
+        default="convex_decomposition",
+    )
     p_conv.add_argument("--density-kg-m3", type=float, default=DEFAULT_PLA_DENSITY_KG_M3, help="Base PLA density (kg/m^3)")
     p_conv.add_argument("--infill", type=float, default=DEFAULT_PLA_EFFECTIVE_INFILL, help="Effective PLA infill factor")
     p_conv.add_argument("--object-density-kg-m3", type=float, default=None, help="Optional separate mounted object density")

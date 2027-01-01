@@ -21,7 +21,7 @@ from typing import Any
 import numpy as np
 import trimesh
 
-from .base import SocketTolerance, build_cluster_base
+from .base import SocketTolerance, build_base_convex_colliders_mm, build_cluster_base
 from .constants import (
     DEFAULT_BASE_PATH,
     DEFAULT_PLA_DENSITY_KG_M3,
@@ -223,6 +223,132 @@ def _extrude_2d_polygon_mm(poly_xy: np.ndarray, z_min: float, z_max: float) -> t
     return m
 
 
+def _partition_rect_around_convex_hole_mm(
+    rect_bounds: tuple[float, float, float, float],
+    hole_center: tuple[float, float],
+    hole_verts_ccw: np.ndarray,
+    z_min: float,
+    z_max: float,
+) -> list[trimesh.Trimesh]:
+    """Exact convex ray-star partition of an axis-aligned rectangle minus a convex polygon hole.
+
+    Casts outward rays from ``hole_center`` through every vertex of ``hole_verts_ccw``
+    to the rectangle boundary. Every sector bounded by one hole edge and the matching
+    sub-chain of the rectangle boundary is strictly convex, non-overlapping with the
+    hole interior, and unions to 100% of ``rect \\ hole``.
+    """
+    xmin, xmax, ymin, ymax = rect_bounds
+    cx, cy = hole_center
+    pts = np.asarray(hole_verts_ccw, dtype=np.float64)
+    # Ensure CCW ordering
+    x, y = pts[:, 0], pts[:, 1]
+    if float(np.sum(x * np.roll(y, -1) - np.roll(x, -1) * y)) < 0.0:
+        pts = pts[::-1]
+
+    def _ray_hit_rect(px: float, py: float) -> tuple[float, float]:
+        dx, dy = px - cx, py - cy
+        t_candidates: list[float] = []
+        if dx > 1e-12:
+            t_candidates.append((xmax - cx) / dx)
+        elif dx < -1e-12:
+            t_candidates.append((xmin - cx) / dx)
+        if dy > 1e-12:
+            t_candidates.append((ymax - cy) / dy)
+        elif dy < -1e-12:
+            t_candidates.append((ymin - cy) / dy)
+        t = min(t_candidates)
+        qx = float(np.clip(cx + t * dx, xmin, xmax))
+        qy = float(np.clip(cy + t * dy, ymin, ymax))
+        return (qx, qy)
+
+    def _rect_param(qx: float, qy: float) -> float:
+        eps = 1e-6
+        if abs(qy - ymin) <= eps and qx < xmax - eps:
+            return (qx - xmin) / (xmax - xmin)
+        if abs(qx - xmax) <= eps and qy < ymax - eps:
+            return 1.0 + (qy - ymin) / (ymax - ymin)
+        if abs(qy - ymax) <= eps and qx > xmin + eps:
+            return 2.0 + (xmax - qx) / (xmax - xmin)
+        return 3.0 + (ymax - qy) / (ymax - ymin)
+
+    corners = [
+        (0.0, (xmin, ymin)),
+        (1.0, (xmax, ymin)),
+        (2.0, (xmax, ymax)),
+        (3.0, (xmin, ymax)),
+    ]
+
+    n = len(pts)
+    q_pts = [_ray_hit_rect(float(p[0]), float(p[1])) for p in pts]
+    s_vals = [_rect_param(q[0], q[1]) for q in q_pts]
+
+    prisms: list[trimesh.Trimesh] = []
+    for k in range(n):
+        k2 = (k + 1) % n
+        s0, s1 = s_vals[k], s_vals[k2]
+        delta = (s1 - s0) % 4.0
+        mid_corners: list[tuple[float, tuple[float, float]]] = []
+        for sc, cpt in corners:
+            off = (sc - s0) % 4.0
+            if 1e-6 < off < delta - 1e-6:
+                mid_corners.append((off, cpt))
+        mid_corners.sort(key=lambda item: item[0])
+
+        raw_poly = [
+            (float(pts[k, 0]), float(pts[k, 1])),
+            q_pts[k],
+            *[c for _, c in mid_corners],
+            q_pts[k2],
+            (float(pts[k2, 0]), float(pts[k2, 1])),
+        ]
+        # Filter consecutive near-duplicate points
+        clean_poly: list[tuple[float, float]] = []
+        for v in raw_poly:
+            if not clean_poly or math.hypot(v[0] - clean_poly[-1][0], v[1] - clean_poly[-1][1]) > 1e-5:
+                clean_poly.append(v)
+        if len(clean_poly) >= 3 and math.hypot(clean_poly[0][0] - clean_poly[-1][0], clean_poly[0][1] - clean_poly[-1][1]) <= 1e-5:
+            clean_poly.pop()
+
+        prism = _extrude_2d_polygon_mm(np.asarray(clean_poly, dtype=np.float64), z_min, z_max)
+        hull = prism.convex_hull.copy()
+        if hull.volume < 0.0:
+            hull.invert()
+        prisms.append(hull)
+
+    return prisms
+
+
+def _build_hollow_hex_nut_colliders_mm(
+    r_outer_ftf_mm: float,
+    r_bore_mm: float,
+    height_mm: float,
+) -> list[trimesh.Trimesh]:
+    """Build 6 exact convex trapezoidal wall slabs forming a hollow hex nut around a circular bore."""
+    ang6 = np.deg2rad([0.0, 60.0, 120.0, 180.0, 240.0, 300.0])
+    cos_30 = math.sqrt(3.0) / 2.0
+    r_out = r_outer_ftf_mm / cos_30
+    # Inner hex apothem = r_bore_mm guarantees the entire circular bore r <= r_bore_mm is 100% open
+    r_in = r_bore_mm / cos_30
+    slabs: list[trimesh.Trimesh] = []
+    for k in range(6):
+        k2 = (k + 1) % 6
+        a0, a1 = float(ang6[k]), float(ang6[k2])
+        poly = np.array(
+            [
+                [r_in * math.cos(a0), r_in * math.sin(a0)],
+                [r_out * math.cos(a0), r_out * math.sin(a0)],
+                [r_out * math.cos(a1), r_out * math.sin(a1)],
+                [r_in * math.cos(a1), r_in * math.sin(a1)],
+            ],
+            dtype=np.float64,
+        )
+        slab = _extrude_2d_polygon_mm(poly, 0.0, height_mm).convex_hull.copy()
+        if slab.volume < 0.0:
+            slab.invert()
+        slabs.append(slab)
+    return slabs
+
+
 def _build_spur_gear_mm(
     teeth: int,
     module_mm: float,
@@ -306,11 +432,14 @@ def _export_nist_task(
     sim_paths = export_all_simulation_formats(spec, out_dir=out_dir, export_usd=True, export_mujoco=True)
 
     active_joints = [j for j in spec.joints if j.joint_type != "fixed"]
+    dof_count = sum(6 if j.joint_type == "floating" else 1 for j in active_joints)
     metadata: dict[str, Any] = {
         "schema_version": "hiveboard-articulated-asset-v1.0",
         "asset_name": spec.name,
         "articulated": True,
-        "dof_count": len(active_joints),
+        "dof_count": dof_count,
+        "constrained_joint_count": sum(1 for j in active_joints if j.joint_type != "floating"),
+        "floating_body_count": sum(1 for j in active_joints if j.joint_type == "floating"),
         "hiveboard_base": asdict(spec.base_spec),
         "links": [
             {
@@ -419,8 +548,10 @@ def build_nist_spur_gear_meshing(
         driven_gear, DEFAULT_PLA_DENSITY_KG_M3, 0.35, min_mass_kg=0.020
     )
 
+    base_hex_cols = build_base_convex_colliders_mm(base_spec)
     base_cols = [
-        CollisionPrimitive("box", (0.0, cy_mid * 1e-3, 0.5 * z_deck * 1e-3), (0, 0, 0), (0.076, 0.160, z_deck * 1e-3)),
+        CollisionPrimitive("cylinder", (0.0, y1 * 1e-3, (z_deck + 0.5 * boss_h) * 1e-3), (0, 0, 0), (0.0095, boss_h * 1e-3)),
+        CollisionPrimitive("cylinder", (0.0, y2 * 1e-3, (z_deck + 0.5 * boss_h) * 1e-3), (0, 0, 0), (0.0095, boss_h * 1e-3)),
         CollisionPrimitive("cylinder", (0.0, y1 * 1e-3, (z_deck + boss_h + 0.5 * shaft_h) * 1e-3), (0, 0, 0), (shaft_r * 1e-3, shaft_h * 1e-3)),
         CollisionPrimitive("cylinder", (0.0, y2 * 1e-3, (z_deck + boss_h + 0.5 * shaft_h) * 1e-3), (0, 0, 0), (shaft_r * 1e-3, shaft_h * 1e-3)),
     ]
@@ -433,6 +564,7 @@ def build_nist_spur_gear_meshing(
                 name="gear_base",
                 inertial=base_inert,
                 visual_mesh_mm=base_solid,
+                collision_meshes_mm=base_hex_cols,
                 collision_primitives=base_cols,
                 material_name="base_pla",
                 diffuse_rgb=(0.32, 0.40, 0.50),
@@ -549,11 +681,13 @@ def build_nist_multi_peg_insertion(
     base_solid = boolean_difference_watertight(base_with_block, holes_union)
 
     def _make_peg(shaft: trimesh.Trimesh, cap_radius: float = 8.5) -> trimesh.Trimesh:
-        # Shaft sits in Z in [0, well_depth], ergonomic grip head in Z in [well_depth, well_depth + 16]
+        # Shaft sits in Z in [0, well_depth + 0.5]; flange sits cleanly above block top
+        # (Z in [well_depth + 0.2, well_depth + 4.2] mm) so seated free-body pegs rest
+        # squarely on the 19.0 mm well floor without flange/top-face wedging.
         flange = trimesh.creation.cylinder(radius=cap_radius, height=4.0, sections=24)
-        flange.apply_translation([0.0, 0.0, well_depth + 1.8])
+        flange.apply_translation([0.0, 0.0, well_depth + 2.2])
         grip = trimesh.creation.cylinder(radius=6.8, height=14.0, sections=24)
-        grip.apply_translation([0.0, 0.0, well_depth + 9.5])
+        grip.apply_translation([0.0, 0.0, well_depth + 10.2])
         return boolean_union_watertight([shaft, flange, grip])
 
     round_shaft = trimesh.creation.cylinder(radius=6.0, height=well_depth + 0.5, sections=28)
@@ -580,10 +714,73 @@ def build_nist_multi_peg_insertion(
     square_inert = compute_exact_inertial_properties(square_peg, DEFAULT_PLA_DENSITY_KG_M3, 0.30, min_mass_kg=0.020)
     hex_inert = compute_exact_inertial_properties(hex_peg, DEFAULT_PLA_DENSITY_KG_M3, 0.30, min_mass_kg=0.020)
 
-    # Non-blocking collision primitive: solid lower base floor below wells (Z in [0, well_z0])
-    base_cols = [
-        CollisionPrimitive("box", (0.0, 0.0, 0.5 * well_z0 * 1e-3), (0, 0, 0), (0.076, 0.076, well_z0 * 1e-3)),
+    # Exact multi-piece convex colliders for peg_block_base:
+    #   1. Exact 1-hex base prism (Z in [0, 15.0] mm)
+    #   2. Thick solid lower block floor (56 x 48 x 18 mm, Z in [1.0, 19.0] mm — strictly
+    #      inside the 1-hex base footprint by 1.90 mm, preventing thin-floor tunneling)
+    #   3. Exact multi-piece convex walls around all 3 wells (Z in [19.0, 41.0] mm) with
+    #      continuous solid bridges (zero vertical seam at x=0 or y=0):
+    #      - Round well cell [-28, -7] x [2, 24]: 16-sector convex ray-star around r_apothem = 6.30 mm
+    #      - Center upper bridge box [-7, +7] x [2, 24]
+    #      - Square well cell [+7, +28] x [2, 24]: 4 exact boxes around [10.2, 21.8] x [3.7, 15.3]
+    #      - Full-width middle bridge box [-28, +28] x [-4, +2]
+    #      - Hex well cell [-28, +28] x [-24, -4]: 6-sector convex ray-star around exact hex hole
+    z_block_top = z_top + block_h  # 41.0 mm
+    base_hex_cols = build_base_convex_colliders_mm(base_spec)
+
+    n_round_sec = 16
+    ang_r = np.linspace(0.0, 2.0 * math.pi, n_round_sec, endpoint=False)
+    r_round_vert = 6.3 / math.cos(math.pi / n_round_sec)
+    round_hole_verts = np.column_stack(
+        [pos_round[0] + r_round_vert * np.cos(ang_r), pos_round[1] + r_round_vert * np.sin(ang_r)]
+    )
+    round_wall_cols = _partition_rect_around_convex_hole_mm(
+        (-28.0, -7.0, 2.0, 24.0), pos_round, round_hole_verts, well_z0, z_block_top
+    )
+
+    hex_hole_verts = np.column_stack(
+        [pos_hex[0] + r_hex_hole * np.cos(ang6), pos_hex[1] + r_hex_hole * np.sin(ang6)]
+    )
+    hex_wall_cols = _partition_rect_around_convex_hole_mm(
+        (-28.0, 28.0, -24.0, -4.0), pos_hex, hex_hole_verts, well_z0, z_block_top
+    )
+
+    z_wall_mid_m = 0.5 * (well_z0 + z_block_top) * 1e-3
+    h_wall_m = (z_block_top - well_z0) * 1e-3
+    # Square well [10.2, 21.8] x [3.7, 15.3] inside [7.0, 28.0] x [2.0, 24.0]
+    sq_xmin, sq_xmax = pos_square[0] - 5.8, pos_square[0] + 5.8  # 10.2, 21.8
+    sq_ymin, sq_ymax = pos_square[1] - 5.8, pos_square[1] + 5.8  # 3.7, 15.3
+    base_col_prims = [
+        # Thick solid lower floor below wells (Z in [1.0, 19.0] mm, strictly inside 1-hex base)
+        CollisionPrimitive(
+            "box",
+            (0.0, 0.0, 0.5 * (1.0 + well_z0) * 1e-3),
+            (0, 0, 0),
+            (0.056, 0.048, (well_z0 - 1.0) * 1e-3),
+        ),
+        # Continuous solid center upper bridge [-7, +7] x [2, 24]
+        CollisionPrimitive("box", (0.0, 13.0e-3, z_wall_mid_m), (0, 0, 0), (14.0e-3, 22.0e-3, h_wall_m)),
+        # Continuous solid full-width middle bridge [-28, +28] x [-4, +2]
+        CollisionPrimitive("box", (0.0, -1.0e-3, z_wall_mid_m), (0, 0, 0), (56.0e-3, 6.0e-3, h_wall_m)),
+        # Square-well 4 surrounding wall boxes inside [7, 28] x [2, 24] (Z in [19.0, 41.0] mm)
+        CollisionPrimitive("box", (0.5 * (7.0 + sq_xmin) * 1e-3, 13.0e-3, z_wall_mid_m), (0, 0, 0), ((sq_xmin - 7.0) * 1e-3, 22.0e-3, h_wall_m)),
+        CollisionPrimitive("box", (0.5 * (sq_xmax + 28.0) * 1e-3, 13.0e-3, z_wall_mid_m), (0, 0, 0), ((28.0 - sq_xmax) * 1e-3, 22.0e-3, h_wall_m)),
+        CollisionPrimitive("box", (pos_square[0] * 1e-3, 0.5 * (2.0 + sq_ymin) * 1e-3, z_wall_mid_m), (0, 0, 0), (11.6e-3, (sq_ymin - 2.0) * 1e-3, h_wall_m)),
+        CollisionPrimitive("box", (pos_square[0] * 1e-3, 0.5 * (sq_ymax + 24.0) * 1e-3, z_wall_mid_m), (0, 0, 0), (11.6e-3, (24.0 - sq_ymax) * 1e-3, h_wall_m)),
     ]
+
+    # Exact multi-piece colliders for each peg (shaft + flange + grip, NEVER single convex hull)
+    peg_head_prims = [
+        CollisionPrimitive("cylinder", (0.0, 0.0, (well_depth + 2.2) * 1e-3), (0, 0, 0), (0.0085, 0.0040)),
+        CollisionPrimitive("cylinder", (0.0, 0.0, (well_depth + 10.2) * 1e-3), (0, 0, 0), (0.0068, 0.0140)),
+    ]
+    hex_shaft_col = _extrude_2d_polygon_mm(
+        np.column_stack([r_hex_peg * np.cos(ang6), r_hex_peg * np.sin(ang6)]),
+        0.0,
+        well_depth + 0.2,
+    ).convex_hull.copy()
+    if hex_shaft_col.volume < 0.0:
+        hex_shaft_col.invert()
 
     spec = AssemblySpec(
         name="nist_multi_peg_insertion",
@@ -593,7 +790,8 @@ def build_nist_multi_peg_insertion(
                 name="peg_block_base",
                 inertial=base_inert,
                 visual_mesh_mm=base_solid,
-                collision_primitives=base_cols,
+                collision_meshes_mm=[*base_hex_cols, *round_wall_cols, *hex_wall_cols],
+                collision_primitives=base_col_prims,
                 material_name="base_pla",
                 diffuse_rgb=(0.30, 0.38, 0.48),
             ),
@@ -601,72 +799,55 @@ def build_nist_multi_peg_insertion(
                 name="round_peg",
                 inertial=round_inert,
                 visual_mesh_mm=round_peg,
-                collision_mesh_mm=round_peg.convex_hull,
+                collision_primitives=[
+                    CollisionPrimitive("cylinder", (0.0, 0.0, 0.5 * (well_depth + 0.2) * 1e-3), (0, 0, 0), (0.0060, (well_depth + 0.2) * 1e-3)),
+                    *peg_head_prims,
+                ],
                 material_name="round_peg_pla",
                 diffuse_rgb=(0.84, 0.28, 0.24),
-                collision_approximation="convexHull",
             ),
             LinkSpec(
                 name="square_peg",
                 inertial=square_inert,
                 visual_mesh_mm=square_peg,
-                collision_mesh_mm=square_peg.convex_hull,
+                collision_primitives=[
+                    CollisionPrimitive("box", (0.0, 0.0, 0.5 * (well_depth + 0.2) * 1e-3), (0, 0, 0), (0.0110, 0.0110, (well_depth + 0.2) * 1e-3)),
+                    *peg_head_prims,
+                ],
                 material_name="square_peg_pla",
                 diffuse_rgb=(0.24, 0.64, 0.42),
-                collision_approximation="convexHull",
             ),
             LinkSpec(
                 name="hex_peg",
                 inertial=hex_inert,
                 visual_mesh_mm=hex_peg,
-                collision_mesh_mm=hex_peg.convex_hull,
+                collision_meshes_mm=[hex_shaft_col],
+                collision_primitives=list(peg_head_prims),
                 material_name="hex_peg_pla",
                 diffuse_rgb=(0.88, 0.66, 0.18),
-                collision_approximation="convexHull",
             ),
         ],
         joints=[
             JointSpec(
                 name="round_peg_joint",
-                joint_type="prismatic",
+                joint_type="floating",
                 parent="peg_block_base",
                 child="round_peg",
-                origin_xyz_m=(pos_round[0] * 1e-3, pos_round[1] * 1e-3, (well_z0 + 0.2) * 1e-3),
-                axis=(0.0, 0.0, 1.0),
-                lower=0.0,
-                upper=0.028,
-                effort=50.0,
-                velocity=0.5,
-                damping=0.08,
-                friction=0.05,
+                origin_xyz_m=(pos_round[0] * 1e-3, pos_round[1] * 1e-3, (well_z0 + 0.15) * 1e-3),
             ),
             JointSpec(
                 name="square_peg_joint",
-                joint_type="prismatic",
+                joint_type="floating",
                 parent="peg_block_base",
                 child="square_peg",
-                origin_xyz_m=(pos_square[0] * 1e-3, pos_square[1] * 1e-3, (well_z0 + 0.2) * 1e-3),
-                axis=(0.0, 0.0, 1.0),
-                lower=0.0,
-                upper=0.028,
-                effort=50.0,
-                velocity=0.5,
-                damping=0.08,
-                friction=0.05,
+                origin_xyz_m=(pos_square[0] * 1e-3, pos_square[1] * 1e-3, (well_z0 + 0.15) * 1e-3),
             ),
             JointSpec(
                 name="hex_peg_joint",
-                joint_type="prismatic",
+                joint_type="floating",
                 parent="peg_block_base",
                 child="hex_peg",
-                origin_xyz_m=(pos_hex[0] * 1e-3, pos_hex[1] * 1e-3, (well_z0 + 0.2) * 1e-3),
-                axis=(0.0, 0.0, 1.0),
-                lower=0.0,
-                upper=0.028,
-                effort=50.0,
-                velocity=0.5,
-                damping=0.08,
-                friction=0.05,
+                origin_xyz_m=(pos_hex[0] * 1e-3, pos_hex[1] * 1e-3, (well_z0 + 0.15) * 1e-3),
             ),
         ],
         base_spec=base_spec,
@@ -677,9 +858,12 @@ def build_nist_multi_peg_insertion(
     protocol = {
         "benchmark_inspiration": "NIST Assembly Task Board #1 — Multi-Profile Peg-in-Hole",
         "peg_profiles": ["round_12mm", "square_11mm", "hex_12mm_ftf"],
+        "peg_mobility": "free_body_6dof (URDF floating / MJCF freejoint / USD independent RigidBody)",
         "radial_clearance_mm": 0.30,
         "well_depth_mm": well_depth,
-        "task_goal": "Extract and re-insert all 3 profile pegs until flush seated (q = 0.000 m).",
+        "well_floor_z_mm": well_z0,
+        "block_top_z_mm": z_block_top,
+        "task_goal": "Extract all 3 free-body profile pegs completely clear of the 41 mm block and re-seat them flush onto the 19 mm well floors.",
         "recommended_infill": "25% PLA (vertical peg orientation, 0.20 mm layers)",
     }
     return _export_nist_task(
@@ -747,12 +931,18 @@ def build_nist_threaded_fastener(
         nut_solid, DEFAULT_PLA_DENSITY_KG_M3, 0.35, min_mass_kg=0.025
     )
 
-    # PR #11 non-blocking primitive colliders (box base + flange cyl + stud cyl)
+    # Exact hexagonal base collider + flange & stud primitives + 6-wall hollow hex nut collider
+    base_hex_cols = build_base_convex_colliders_mm(base_spec)
     base_cols = [
-        CollisionPrimitive("box", (0.0, 0.0, 0.5 * z_top * 1e-3), (0, 0, 0), (0.076, 0.076, z_top * 1e-3)),
         CollisionPrimitive("cylinder", (0.0, 0.0, (z_top + 0.5 * flange_h) * 1e-3), (0, 0, 0), (0.017, flange_h * 1e-3)),
         CollisionPrimitive("cylinder", (0.0, 0.0, (z_seat + 0.5 * stud_h) * 1e-3), (0, 0, 0), (0.008, stud_h * 1e-3)),
     ]
+    nut_hollow_cols = _build_hollow_hex_nut_colliders_mm(r_outer_ftf_mm=12.0, r_bore_mm=8.3, height_mm=nut_h)
+
+    # ISO M16x2.0 helical pitch coupling: 2.0 mm axial travel per 2*pi rad revolution
+    lead_m_per_rad = (pitch * 1e-3) / (2.0 * math.pi)
+    max_stroke_m = 0.022
+    max_turns_rad = max_stroke_m / lead_m_per_rad  # 11 full turns = 69.115038 rad
 
     spec = AssemblySpec(
         name="nist_threaded_fastener",
@@ -762,6 +952,7 @@ def build_nist_threaded_fastener(
                 name="fastener_base",
                 inertial=base_inert,
                 visual_mesh_mm=base_solid,
+                collision_meshes_mm=base_hex_cols,
                 collision_primitives=base_cols,
                 material_name="base_pla",
                 diffuse_rgb=(0.34, 0.42, 0.52),
@@ -775,24 +966,25 @@ def build_nist_threaded_fastener(
                 name="m16_nut",
                 inertial=nut_inert,
                 visual_mesh_mm=nut_solid,
-                collision_mesh_mm=nut_solid.convex_hull,
+                collision_meshes_mm=nut_hollow_cols,
                 material_name="m16_nut_pla",
                 diffuse_rgb=(0.76, 0.56, 0.22),
-                collision_approximation="convexHull",
             ),
         ],
         joints=[
             JointSpec(
                 name="RevoluteJoint",
-                joint_type="continuous",
+                joint_type="revolute",
                 parent="fastener_base",
                 child="rot_pivot",
                 origin_xyz_m=(0.0, 0.0, (z_seat + 0.2) * 1e-3),
                 axis=(0.0, 0.0, 1.0),
+                lower=0.0,
+                upper=max_turns_rad,
                 effort=50.0,
                 velocity=6.0,
                 damping=0.01,
-                friction=0.008,
+                friction=0.015,
             ),
             JointSpec(
                 name="PrismaticJoint",
@@ -802,11 +994,14 @@ def build_nist_threaded_fastener(
                 origin_xyz_m=(0.0, 0.0, 0.0),
                 axis=(0.0, 0.0, 1.0),
                 lower=0.0,
-                upper=0.022,
+                upper=max_stroke_m,
                 effort=100.0,
                 velocity=1.0,
                 damping=0.05,
                 friction=0.03,
+                mimic_joint="RevoluteJoint",
+                mimic_multiplier=lead_m_per_rad,
+                mimic_offset=0.0,
             ),
         ],
         base_spec=base_spec,
@@ -818,9 +1013,10 @@ def build_nist_threaded_fastener(
         "benchmark_inspiration": "NIST Assembly Task Board #1 — Threaded Fastener (M16x2.0)",
         "thread_nominal_diameter_mm": 16.0,
         "thread_pitch_mm": pitch,
+        "screw_lead_m_per_rad": lead_m_per_rad,
         "nut_flat_to_flat_mm": 24.0,
-        "kinematic_convention": "Continuous RevoluteJoint -> PrismaticJoint (matches HiveBoard M8/M30 PR #11)",
-        "task_goal": "Thread the M16 hex nut down the stud until seated flush against the flange (PrismaticJoint = 0.0 m).",
+        "kinematic_convention": "Helically coupled RevoluteJoint -> PrismaticJoint (mimic 2.0 mm / 2*pi rad, self-locking against axial pull)",
+        "task_goal": "Thread the M16 hex nut along the stud by rotating it (0.50 mm per 90 deg, 2.00 mm per revolution).",
         "recommended_infill": "25% PLA (stud vertical, nut flat)",
     }
     return _export_nist_task(
@@ -857,9 +1053,12 @@ def build_nist_sliding_connector_latch(
     end_stop = trimesh.creation.box(extents=[47.0, 6.0, 7.0])
     end_stop.apply_translation([0.0, 102.0, z_deck + 3.25])
 
-    # Twin pivot bosses on sides of shroud for locking bail
-    pivot_y = 6.0
-    pivot_z = z_deck + 22.0
+    # Twin pivot bosses on sides of shroud for self-locking bail
+    # pivot_y = 0.0 mm places bail pivot cleanly at shroud center so crossbar arc radius
+    # (28.54 mm) clears the locking catch lug corner radius (28.04 mm) across 0..60 deg
+    # while sitting 2.0 mm behind the lug with 5.0 mm vertical catch overlap at 0 deg.
+    pivot_y = 0.0
+    pivot_z = z_deck + 22.0  # 41.0 mm
     ear_l = trimesh.creation.cylinder(radius=4.5, height=4.0, sections=20)
     ear_l.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2.0, [0, 1, 0]))
     ear_l.apply_translation([-25.5, pivot_y, pivot_z])
@@ -869,29 +1068,37 @@ def build_nist_sliding_connector_latch(
 
     base_solid = boolean_union_watertight([base_mesh, shroud, rail_l, rail_r, end_stop, ear_l, ear_r])
 
-    # Moving Part 1: Sliding Connector Plug (local origin at rear mated position Y = 18.0, Z = z_deck + 4.0)
+    # Moving Part 1: Sliding Connector Plug with top locking catch lug
+    # Local origin at mated pose (0.0, 18.0, 23.5) mm
     plug_origin_y = 18.0
-    plug_origin_z = z_deck + 4.5
+    plug_origin_z = z_deck + 4.5  # 23.5 mm
     nose = trimesh.creation.box(extents=[31.0, 18.0, 18.0])
     nose.apply_translation([0.0, -7.0, 9.5])
     body = trimesh.creation.box(extents=[34.0, 26.0, 22.0])
     body.apply_translation([0.0, 14.0, 11.0])
+    # Solid front locking catch lug: local y in [-2, 8], z in [21.5, 28.0] -> world y in [16, 26], z in [45.0, 51.5]
+    locking_lug = trimesh.creation.box(extents=[28.0, 10.0, 6.5])
+    locking_lug.apply_translation([0.0, 3.0, 24.75])
     handle = trimesh.creation.box(extents=[28.0, 14.0, 30.0])
     handle.apply_translation([0.0, 31.0, 15.0])
-    plug_solid = boolean_union_watertight([nose, body, handle])
+    plug_solid = boolean_union_watertight([nose, body, locking_lug, handle])
 
-    # Moving Part 2: U-Shaped Locking Bail (local origin at pivot axis (0, pivot_y, pivot_z))
-    arm_len = 24.0
-    arm_l = trimesh.creation.box(extents=[5.0, arm_len, 8.0])
-    arm_l.apply_translation([-29.0, 0.5 * arm_len - 2.0, 0.0])
-    arm_r = trimesh.creation.box(extents=[5.0, arm_len, 8.0])
-    arm_r.apply_translation([29.0, 0.5 * arm_len - 2.0, 0.0])
-    riser_l = trimesh.creation.box(extents=[5.0, 8.0, 16.0])
-    riser_l.apply_translation([-29.0, arm_len - 4.0, 8.0])
-    riser_r = trimesh.creation.box(extents=[5.0, 8.0, 16.0])
-    riser_r.apply_translation([29.0, arm_len - 4.0, 8.0])
+    # Moving Part 2: U-Shaped Self-Locking Bail (local origin at pivot (0, 0.0, 41.0) mm)
+    # At 0 deg (closed): crossbar spans world y in [28.0, 37.0] mm, z in [46.5, 54.5] mm:
+    #   - 2.0 mm clearance behind locking_lug (y=26.0) & 5.0 mm clearance ahead of handle (y=42.0)
+    #   - 5.0 mm solid vertical catch overlap against locking_lug (z in [46.5, 51.5] mm)
+    #   - Contact height dz = +5.5..+10.5 mm > 0 above pivot -> +Y plug pull produces closing -X torque!
+    # At +60 deg (open): lowest crossbar corner lifts to world z = 68.0 mm >> 53.5 mm handle top!
+    arm_l = trimesh.creation.box(extents=[5.0, 39.0, 8.0])
+    arm_l.apply_translation([-29.0, 17.5, 0.0])
+    arm_r = trimesh.creation.box(extents=[5.0, 39.0, 8.0])
+    arm_r.apply_translation([29.0, 17.5, 0.0])
+    riser_l = trimesh.creation.box(extents=[5.0, 9.0, 13.5])
+    riser_l.apply_translation([-29.0, 32.5, 6.75])
+    riser_r = trimesh.creation.box(extents=[5.0, 9.0, 13.5])
+    riser_r.apply_translation([29.0, 32.5, 6.75])
     crossbar = trimesh.creation.box(extents=[63.0, 9.0, 8.0])
-    crossbar.apply_translation([0.0, arm_len - 4.0, 15.0])
+    crossbar.apply_translation([0.0, 32.5, 9.5])
     latch_solid = boolean_union_watertight([arm_l, arm_r, riser_l, riser_r, crossbar])
 
     base_inert = compute_exact_inertial_properties(
@@ -904,11 +1111,32 @@ def build_nist_sliding_connector_latch(
         latch_solid, DEFAULT_PLA_DENSITY_KG_M3, 0.30, min_mass_kg=0.020
     )
 
+    base_hex_cols = build_base_convex_colliders_mm(base_spec)
     base_cols = [
-        CollisionPrimitive("box", (0.0, cy_mid * 1e-3, 0.5 * z_deck * 1e-3), (0, 0, 0), (0.076, 0.160, z_deck * 1e-3)),
-        CollisionPrimitive("box", (0.0, -0.015, (z_deck + 14.5) * 1e-3), (0, 0, 0), (0.048, 0.008, 0.030)),
+        # Shroud back wall, side walls, and top bridge around receptacle cavity
+        CollisionPrimitive("box", (0.0, -0.014, (z_deck + 14.5) * 1e-3), (0, 0, 0), (0.048, 0.010, 0.030)),
+        CollisionPrimitive("box", (-0.0205, 0.003, (z_deck + 14.5) * 1e-3), (0, 0, 0), (0.007, 0.024, 0.030)),
+        CollisionPrimitive("box", (0.0205, 0.003, (z_deck + 14.5) * 1e-3), (0, 0, 0), (0.007, 0.024, 0.030)),
+        CollisionPrimitive("box", (0.0, 0.003, (z_deck + 27.75) * 1e-3), (0, 0, 0), (0.034, 0.024, 0.0035)),
+        # Twin linear guide rails and rear end-stop
         CollisionPrimitive("box", (-0.0205, 0.058, (z_deck + 3.25) * 1e-3), (0, 0, 0), (0.006, 0.088, 0.007)),
         CollisionPrimitive("box", (0.0205, 0.058, (z_deck + 3.25) * 1e-3), (0, 0, 0), (0.006, 0.088, 0.007)),
+        CollisionPrimitive("box", (0.0, 0.102, (z_deck + 3.25) * 1e-3), (0, 0, 0), (0.047, 0.006, 0.007)),
+    ]
+
+    plug_cols = [
+        CollisionPrimitive("box", (0.0, -0.007, 0.0095), (0, 0, 0), (0.031, 0.018, 0.018)),
+        CollisionPrimitive("box", (0.0, 0.014, 0.0110), (0, 0, 0), (0.034, 0.026, 0.022)),
+        CollisionPrimitive("box", (0.0, 0.003, 0.02475), (0, 0, 0), (0.028, 0.010, 0.0065)),
+        CollisionPrimitive("box", (0.0, 0.031, 0.0150), (0, 0, 0), (0.028, 0.014, 0.030)),
+    ]
+
+    latch_cols = [
+        CollisionPrimitive("box", (-0.029, 0.0175, 0.0), (0, 0, 0), (0.005, 0.039, 0.008)),
+        CollisionPrimitive("box", (0.029, 0.0175, 0.0), (0, 0, 0), (0.005, 0.039, 0.008)),
+        CollisionPrimitive("box", (-0.029, 0.0325, 0.00675), (0, 0, 0), (0.005, 0.009, 0.0135)),
+        CollisionPrimitive("box", (0.029, 0.0325, 0.00675), (0, 0, 0), (0.005, 0.009, 0.0135)),
+        CollisionPrimitive("box", (0.0, 0.0325, 0.0095), (0, 0, 0), (0.063, 0.009, 0.008)),
     ]
 
     spec = AssemblySpec(
@@ -919,6 +1147,7 @@ def build_nist_sliding_connector_latch(
                 name="connector_base",
                 inertial=base_inert,
                 visual_mesh_mm=base_solid,
+                collision_meshes_mm=base_hex_cols,
                 collision_primitives=base_cols,
                 material_name="base_pla",
                 diffuse_rgb=(0.28, 0.36, 0.46),
@@ -927,20 +1156,15 @@ def build_nist_sliding_connector_latch(
                 name="connector_plug",
                 inertial=plug_inert,
                 visual_mesh_mm=plug_solid,
-                collision_mesh_mm=plug_solid.convex_hull,
+                collision_primitives=plug_cols,
                 material_name="connector_plug_pla",
                 diffuse_rgb=(0.20, 0.56, 0.78),
-                collision_approximation="convexHull",
             ),
             LinkSpec(
                 name="latch_bail",
                 inertial=latch_inert,
                 visual_mesh_mm=latch_solid,
-                collision_primitives=[
-                    CollisionPrimitive("box", (-0.029, 0.010, 0.0), (0, 0, 0), (0.005, 0.024, 0.008)),
-                    CollisionPrimitive("box", (0.029, 0.010, 0.0), (0, 0, 0), (0.005, 0.024, 0.008)),
-                    CollisionPrimitive("box", (0.0, 0.020, 0.015), (0, 0, 0), (0.063, 0.009, 0.008)),
-                ],
+                collision_primitives=latch_cols,
                 material_name="latch_bail_pla",
                 diffuse_rgb=(0.88, 0.34, 0.22),
             ),
@@ -1054,10 +1278,19 @@ def build_nist_rotary_valve_dial(
         dial_solid, DEFAULT_PLA_DENSITY_KG_M3, 0.35, min_mass_kg=0.025
     )
 
+    base_hex_cols = build_base_convex_colliders_mm(base_spec)
     base_cols = [
-        CollisionPrimitive("box", (0.0, 0.0, 0.5 * z_top * 1e-3), (0, 0, 0), (0.076, 0.076, z_top * 1e-3)),
         CollisionPrimitive("cylinder", (0.0, 0.0, (z_top + 0.5 * bezel_h) * 1e-3), (0, 0, 0), (0.030, bezel_h * 1e-3)),
+        CollisionPrimitive("box", (-0.025, 0.0, (z_top + bezel_h + 3.8) * 1e-3), (0, 0, 0), (0.007, 0.007, 0.008)),
     ]
+
+    # Exact multi-part colliders for rotary_dial:
+    #   - drum cylinder (r=19 mm, h=10 mm)
+    #   - wing box (40 x 10 x 22 mm — exact 10.0 mm grip thickness!)
+    #   - pointer convex prism (z in [1.5, 9.0] mm)
+    pointer_col = pointer.convex_hull.copy()
+    if pointer_col.volume < 0.0:
+        pointer_col.invert()
 
     spec = AssemblySpec(
         name="nist_rotary_valve_dial",
@@ -1067,6 +1300,7 @@ def build_nist_rotary_valve_dial(
                 name="dial_base",
                 inertial=base_inert,
                 visual_mesh_mm=base_solid,
+                collision_meshes_mm=base_hex_cols,
                 collision_primitives=base_cols,
                 material_name="base_pla",
                 diffuse_rgb=(0.30, 0.38, 0.48),
@@ -1075,10 +1309,13 @@ def build_nist_rotary_valve_dial(
                 name="rotary_dial",
                 inertial=dial_inert,
                 visual_mesh_mm=dial_solid,
-                collision_mesh_mm=dial_solid.convex_hull,
+                collision_meshes_mm=[pointer_col],
+                collision_primitives=[
+                    CollisionPrimitive("cylinder", (0.0, 0.0, 0.005), (0, 0, 0), (0.019, 0.010)),
+                    CollisionPrimitive("box", (0.0, 0.0, 0.020), (0, 0, 0), (0.040, 0.010, 0.022)),
+                ],
                 material_name="rotary_dial_pla",
                 diffuse_rgb=(0.18, 0.54, 0.66),
-                collision_approximation="convexHull",
             ),
         ],
         joints=[

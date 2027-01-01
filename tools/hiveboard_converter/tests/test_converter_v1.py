@@ -36,6 +36,7 @@ from hiveboard_converter import (
     DEFAULT_PLA_EFFECTIVE_INFILL,
     DEFAULT_SOCKET_CLEARANCE_FLAT_PER_SIDE_MM,
     DEFAULT_SOCKET_CLEARANCE_POINT_PER_SIDE_MM,
+    HEX_FACE_NORMALS_2D,
     HONEYCOMB_CELL_PITCH_MM,
     HONEYCOMB_FLOOR_HEIGHT_MM,
     HONEYCOMB_SOCKET_FLAT_TO_FLAT_MM,
@@ -48,6 +49,7 @@ from hiveboard_converter import (
     OFFICIAL_HEX_POINT_TO_POINT_MM,
     SocketTolerance,
     batch_convert_ycb_directory,
+    boolean_difference_watertight,
     boolean_intersection_volume,
     build_cluster_base,
     combine_inertial_properties,
@@ -447,7 +449,22 @@ def test_curated_asset_openusd_schema(asset_dir: Path) -> None:
     assert rigid_bodies >= 1
     assert colliders >= 1
     if meta["articulated"]:
-        assert joints >= meta["dof_count"]
+        constrained = [j for j in meta["joints"] if j["type"] != "floating"]
+        floating = [j for j in meta["joints"] if j["type"] == "floating"]
+        assert joints >= len(constrained)
+        if floating:
+            # Floating child links must be independent rigid bodies with no constraining USD joint
+            joint_targets: set[str] = set()
+            rb_names: set[str] = set()
+            for prim in stage.Traverse():
+                if prim.HasAPI(UsdPhysics.RigidBodyAPI):
+                    rb_names.add(prim.GetName())
+                if prim.IsA(UsdPhysics.Joint):
+                    for t in UsdPhysics.Joint(prim).GetBody1Rel().GetTargets():
+                        joint_targets.add(t.name)
+            for fj in floating:
+                assert fj["child"] in rb_names
+                assert fj["child"] not in joint_targets
 
 
 @pytest.mark.skipif(not HAS_MUJOCO, reason="mujoco not installed")
@@ -459,10 +476,22 @@ def test_curated_asset_mujoco_load_and_rollout(asset_dir: Path) -> None:
     data = mujoco.MjData(model)
     mujoco.mj_forward(model, data)
 
+    if asset_dir.name == "nist_sliding_connector_latch":
+        # Must start with clean clearance (zero initial interpenetration) at rest
+        assert data.ncon == 0, f"Initial penetration in {asset_dir.name}: {data.ncon}"
+
     if meta["articulated"]:
         if asset_dir.name == "nist_spur_gear_meshing":
             j1 = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "driver_gear_joint")
             data.qfrc_applied[model.jnt_dofadr[j1]] = 0.05
+        elif asset_dir.name == "nist_threaded_fastener":
+            j_rev = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "RevoluteJoint")
+            data.qfrc_applied[model.jnt_dofadr[j_rev]] = 0.05
+        elif asset_dir.name == "nist_multi_peg_insertion":
+            pass  # Free-body pegs settle cleanly under gravity
+        elif asset_dir.name == "nist_sliding_connector_latch":
+            j_ba = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "latch_lever_joint")
+            data.qfrc_applied[model.jnt_dofadr[j_ba]] = 0.05
         else:
             for i in range(model.nv):
                 data.qvel[i] = 0.25
@@ -473,7 +502,15 @@ def test_curated_asset_mujoco_load_and_rollout(asset_dir: Path) -> None:
     assert np.all(np.isfinite(data.qpos))
     assert np.all(np.isfinite(data.qvel))
     assert np.all(np.isfinite(data.qacc))
-    assert data.ncon == 0, f"Unexpected self-collision contacts in {asset_dir.name}: {data.ncon}"
+
+    if asset_dir.name == "nist_multi_peg_insertion":
+        # Floating pegs rest physically on the 19.0 mm well floors under gravity
+        assert data.ncon > 0, "Expected physical seating contacts for free-body pegs"
+        for pname in ("round_peg", "square_peg", "hex_peg"):
+            bid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, pname)
+            assert 18.5 <= float(data.xpos[bid, 2]) * 1000.0 <= 19.5
+    else:
+        assert data.ncon == 0, f"Unexpected self-collision contacts in {asset_dir.name}: {data.ncon}"
 
     if asset_dir.name == "nist_spur_gear_meshing":
         j1 = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "driver_gear_joint")
@@ -482,3 +519,324 @@ def test_curated_asset_mujoco_load_and_rollout(asset_dir: Path) -> None:
         q2 = float(data.qpos[model.jnt_qposadr[j2]])
         assert abs(q1) > 0.1, f"Expected driver gear rotation > 0.1 rad under torque, got {q1}"
         assert math.isclose(q2 / q1, -1.4, rel_tol=0.01), f"Gear ratio {q2 / q1:.5f} != -1.4"
+
+
+# ---------------------------------------------------------------------------
+# 6. Plain-MuJoCo Physics & Collider Verification Probes (PR #20 Review)
+# ---------------------------------------------------------------------------
+
+
+def _drop_probe_ball_mm(
+    xml_path: Path,
+    ball_xyz_m: tuple[float, float, float],
+    ball_r_m: float = 0.006,
+    remove_bodies: tuple[str, ...] = (),
+    override_solref: str | None = None,
+    steps: int = 800,
+) -> float:
+    """Fix the root link of an asset MJCF, drop a free probe sphere, return settled bottom Z (mm)."""
+    tree = ET.parse(xml_path)
+    root = tree.getroot()
+    comp = root.find("compiler")
+    if comp is not None:
+        comp.attrib["meshdir"] = str((xml_path.parent / "meshes").resolve())
+    if override_solref is not None:
+        for g in root.findall(".//default/geom"):
+            g.attrib["solref"] = override_solref
+    wb = root.find("worldbody")
+    assert wb is not None
+    first_body = wb.find("body")
+    if first_body is not None:
+        fj = first_body.find("freejoint")
+        if fj is not None:
+            first_body.remove(fj)
+    for b in list(wb.findall("body")):
+        if b.attrib.get("name") in remove_bodies:
+            wb.remove(b)
+    bx, by, bz = ball_xyz_m
+    ball = ET.SubElement(wb, "body", name="probe_ball", pos=f"{bx:.6f} {by:.6f} {bz:.6f}")
+    ET.SubElement(ball, "freejoint", name="probe_ball_fj")
+    ET.SubElement(
+        ball,
+        "geom",
+        name="probe_ball_geom",
+        type="sphere",
+        size=f"{ball_r_m:.6f}",
+        mass="0.01",
+        contype="1",
+        conaffinity="1",
+    )
+    model = mujoco.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
+    data = mujoco.MjData(model)
+    for _ in range(steps):
+        mujoco.mj_step(model, data)
+    bid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "probe_ball")
+    return (float(data.xpos[bid, 2]) - ball_r_m) * 1000.0
+
+
+@pytest.mark.skipif(not HAS_MUJOCO, reason="mujoco not installed")
+def test_plain_open_cup_default_converter_preserves_hollow_interior(tmp_path: Path) -> None:
+    """Default `hiveboard-convert` (`convex_decomposition`) must keep arbitrary open cups hollow."""
+    outer = trimesh.creation.cylinder(radius=25.0, height=70.0, sections=36)
+    outer.apply_translation([0.0, 0.0, 35.0])
+    inner = trimesh.creation.cylinder(radius=21.0, height=70.0, sections=36)
+    inner.apply_translation([0.0, 0.0, 4.0 + 35.0])
+    plain_cup = boolean_difference_watertight(outer, inner)
+
+    in_stl = tmp_path / "plain_cup.stl"
+    plain_cup.export(str(in_stl), file_type="stl")
+
+    cfg = ConverterConfig(asset_name="plain_cup")
+    assert cfg.collision_mode == "convex_decomposition"
+    res = HiveBoardConverter(cfg).convert(in_stl, tmp_path / "out")
+    assert len(res.asset_collision_stls) > 2
+
+    # True interior floor is 15.0 - 0.25 + 4.0 = 18.75 mm; rim is 84.75 mm
+    z_floor = _drop_probe_ball_mm(res.asset_mjcf, (0.0, 0.0, 0.120), ball_r_m=0.006)
+    z_floor_soft = _drop_probe_ball_mm(
+        res.asset_mjcf, (0.0, 0.0, 0.120), ball_r_m=0.006, override_solref="0.02 1"
+    )
+    assert 18.0 <= z_floor <= 19.5, f"Cup collider closed or leaking: z={z_floor:.2f} mm"
+    assert 18.0 <= z_floor_soft <= 19.5, f"Cup collider leaked under soft contact: z={z_floor_soft:.2f} mm"
+
+
+@pytest.mark.skipif(not HAS_MUJOCO or not (ASSETS_ROOT / "YCB").exists(), reason="mujoco or YCB assets missing")
+def test_ycb_mug_and_bowl_hollow_interior_mujoco_probes() -> None:
+    """025_mug (floor ~21.75 mm) and 024_bowl (floor ~24.75 mm) must be hollow inside."""
+    mug_xml = ASSETS_ROOT / "YCB" / "025_mug" / "asset.xml"
+    z_mug_c = _drop_probe_ball_mm(mug_xml, (0.0, 0.0, 0.130), ball_r_m=0.006)
+    z_mug_o = _drop_probe_ball_mm(mug_xml, (0.006, 0.006, 0.130), ball_r_m=0.006)
+    assert 21.0 <= z_mug_c <= 22.5, f"Mug center ball rested at {z_mug_c:.2f} mm (expected ~21.75 mm)"
+    assert 21.0 <= z_mug_o <= 22.5, f"Mug off-center ball rested at {z_mug_o:.2f} mm"
+
+    bowl_dir = ASSETS_ROOT / "YCB" / "024_bowl"
+    bowl_meta = json.loads((bowl_dir / "metadata.json").read_text(encoding="utf-8"))
+    bcx, bcy = bowl_meta["hiveboard_base"]["cluster_mount_center_xy_mm"]
+    z_bowl_c = _drop_probe_ball_mm(bowl_dir / "asset.xml", (bcx * 1e-3, bcy * 1e-3, 0.130), ball_r_m=0.008)
+    z_bowl_o = _drop_probe_ball_mm(
+        bowl_dir / "asset.xml", ((bcx + 20.0) * 1e-3, bcy * 1e-3, 0.130), ball_r_m=0.008
+    )
+    assert 24.0 <= z_bowl_c <= 25.5, f"Bowl center ball rested at {z_bowl_c:.2f} mm (expected ~24.75 mm)"
+    assert 24.0 <= z_bowl_o <= 25.5, f"Bowl off-center ball rested at {z_bowl_o:.2f} mm"
+
+
+@pytest.mark.skipif(not HONEYCOMB_PANEL_STL.exists(), reason="Honeycomb_Panel.stl not present")
+@pytest.mark.parametrize("asset_dir", _curated_asset_dirs(), ids=lambda p: p.name)
+def test_all_curated_bases_have_exact_hex_colliders_and_zero_honeycomb_overlap(asset_dir: Path) -> None:
+    """All 11 curated bases (5 NIST + 6 YCB) must match the exact 38.15 mm hex profile, never a box."""
+    meta = json.loads((asset_dir / "metadata.json").read_text(encoding="utf-8"))
+    centers = [np.asarray(c, dtype=np.float64) for c in meta["hiveboard_base"]["cell_centers_mm"]]
+
+    hc = trimesh.load(str(HONEYCOMB_PANEL_STL), force="mesh")
+    hc.apply_translation([0.0, 0.0, -HONEYCOMB_FLOOR_HEIGHT_MM])
+
+    tree = ET.parse(asset_dir / "asset.xml")
+    mj_root = tree.getroot()
+    mesh_file_map = {
+        m_el.attrib["name"]: (asset_dir / "meshes" / m_el.attrib["file"])
+        for m_el in mj_root.findall("asset/mesh")
+    }
+    root_body = mj_root.find("worldbody/body")
+    assert root_body is not None
+
+    max_apothem = 0.0
+    max_pt_r = 0.0
+    hc_overlap = 0.0
+
+    for g in root_body.findall("geom"):
+        if g.attrib.get("contype") != "1":
+            continue
+        if g.attrib.get("type") == "mesh":
+            sp = mesh_file_map[g.attrib["mesh"]]
+            m = trimesh.load(str(sp), force="mesh")
+            m.apply_scale(1000.0)
+            if float(m.bounds[0, 2]) < 14.9:
+                ml = m.copy()
+                ml.apply_translation([0.0, 0.0, 0.01])
+                hc_overlap += boolean_intersection_volume(ml, hc)
+                low_v = m.vertices[m.vertices[:, 2] < 14.9, :2]
+                for v in low_v:
+                    c_near = min(centers, key=lambda c: float(np.linalg.norm(v - c)))
+                    rel = v - c_near
+                    max_apothem = max(max_apothem, float(np.max(rel @ HEX_FACE_NORMALS_2D.T)))
+                    max_pt_r = max(max_pt_r, float(np.linalg.norm(rel)))
+        elif g.attrib.get("type") == "box":
+            pos = [float(x) * 1000.0 for x in g.attrib["pos"].split()]
+            sz = [float(x) * 1000.0 for x in g.attrib["size"].split()]
+            if pos[2] - sz[2] < 14.9:
+                for sx in (-1.0, 1.0):
+                    for sy in (-1.0, 1.0):
+                        pt = np.array([pos[0] + sx * sz[0], pos[1] + sy * sz[1]])
+                        c_near = min(centers, key=lambda c: float(np.linalg.norm(pt - c)))
+                        ap = float(np.max((pt - c_near) @ HEX_FACE_NORMALS_2D.T))
+                        max_apothem = max(max_apothem, ap)
+                bm = trimesh.creation.box(extents=[2.0 * sz[0], 2.0 * sz[1], 2.0 * sz[2]])
+                bm.apply_translation([pos[0], pos[1], pos[2] + 0.01])
+                hc_overlap += boolean_intersection_volume(bm, hc)
+
+    assert max_apothem <= OFFICIAL_HEX_INRADIUS_MM + 0.02, f"{asset_dir.name}: apothem {max_apothem:.3f} > 38.15 mm"
+    assert max_pt_r >= OFFICIAL_HEX_CIRCUMRADIUS_MM - 0.05, f"{asset_dir.name}: hex points missing (r={max_pt_r:.3f})"
+    assert hc_overlap < 1e-3, f"{asset_dir.name}: honeycomb overlap {hc_overlap:.4f} mm^3"
+
+
+@pytest.mark.skipif(not HAS_MUJOCO or not (ASSETS_ROOT / "NIST_Articulated").exists(), reason="mujoco or NIST missing")
+def test_nist_rotary_dial_wing_finger_closing_gap_mujoco() -> None:
+    """Opposing finger pads closing on the 10.0 mm dial wing must stop ~9.5-10.0 mm apart."""
+    dial_xml = ASSETS_ROOT / "NIST_Articulated" / "nist_rotary_valve_dial" / "asset.xml"
+    tree = ET.parse(dial_xml)
+    root = tree.getroot()
+    comp = root.find("compiler")
+    assert comp is not None
+    comp.attrib["meshdir"] = str((dial_xml.parent / "meshes").resolve())
+    wb = root.find("worldbody")
+    assert wb is not None
+
+    pad_half_y = 0.004
+    for side, sign in (("pos", 1), ("neg", -1)):
+        fb = ET.SubElement(wb, "body", name=f"finger_{side}", pos=f"0.0 {sign * 0.035:.6f} 0.0434")
+        ET.SubElement(fb, "joint", name=f"finger_{side}_j", type="slide", axis=f"0 {-sign} 0", damping="1.0")
+        ET.SubElement(
+            fb,
+            "geom",
+            name=f"finger_{side}_g",
+            type="box",
+            size=f"0.010 {pad_half_y:.6f} 0.006",
+            mass="0.05",
+            contype="1",
+            conaffinity="1",
+        )
+
+    model = mujoco.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
+    data = mujoco.MjData(model)
+    jp = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "finger_pos_j")
+    jn = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "finger_neg_j")
+    for _ in range(1000):
+        data.qfrc_applied[model.jnt_dofadr[jp]] = 2.0
+        data.qfrc_applied[model.jnt_dofadr[jn]] = 2.0
+        mujoco.mj_step(model, data)
+
+    bp = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "finger_pos")
+    bn = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "finger_neg")
+    gap_mm = ((float(data.xpos[bp, 1]) - pad_half_y) - (float(data.xpos[bn, 1]) + pad_half_y)) * 1000.0
+    assert 9.3 <= gap_mm <= 10.3, f"Dial wing finger gap {gap_mm:.2f} mm (expected ~9.5-10.0 mm)"
+
+
+@pytest.mark.skipif(not HAS_MUJOCO or not (ASSETS_ROOT / "NIST_Articulated").exists(), reason="mujoco or NIST missing")
+def test_nist_peg_block_top_wells_and_free_body_extraction_reseat_mujoco() -> None:
+    """Peg block has solid 41 mm top, three 19 mm open wells, and 6-DOF free-body pegs (>60 mm extract & re-seat)."""
+    peg_xml = ASSETS_ROOT / "NIST_Articulated" / "nist_multi_peg_insertion" / "asset.xml"
+    pegs = ("round_peg", "square_peg", "hex_peg")
+
+    # 1. Solid top at 41.0 mm outside the 3 wells
+    for xy in ((0.0, 0.010), (0.0, 0.0), (-0.024, -0.018), (0.024, -0.018)):
+        z_top = _drop_probe_ball_mm(peg_xml, (xy[0], xy[1], 0.080), ball_r_m=0.004, remove_bodies=pegs)
+        assert 40.5 <= z_top <= 41.3, f"Peg block top at {xy} rested at {z_top:.2f} mm (expected 41.0 mm)"
+
+    # 2. Three open wells down to 19.0 mm floor (both rigid and soft contact)
+    for xy in ((-0.016, 0.0095), (0.016, 0.0095), (0.0, -0.0115)):
+        z_w = _drop_probe_ball_mm(peg_xml, (xy[0], xy[1], 0.080), ball_r_m=0.004, remove_bodies=pegs)
+        z_w_soft = _drop_probe_ball_mm(
+            peg_xml, (xy[0], xy[1], 0.080), ball_r_m=0.004, remove_bodies=pegs, override_solref="0.02 1"
+        )
+        assert 18.5 <= z_w <= 19.3, f"Peg well at {xy} rested at {z_w:.2f} mm (expected 19.0 mm)"
+        assert 18.4 <= z_w_soft <= 19.3, f"Peg well leaked under soft contact: {z_w_soft:.2f} mm"
+
+    # 3. Full assembly: gravity settle, >60 mm free-body extraction, and clean re-seat
+    model = mujoco.MjModel.from_xml_path(str(peg_xml))
+    data = mujoco.MjData(model)
+    for _ in range(500):
+        mujoco.mj_step(model, data)
+
+    for pname in pegs:
+        bid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, pname)
+        z0_mm = float(data.xpos[bid, 2]) * 1000.0
+        assert 18.7 <= z0_mm <= 19.3, f"{pname} gravity settle Z={z0_mm:.2f} mm"
+
+        # Pull straight up to Z = 95 mm (>60 mm lift above 19 mm floor)
+        data.xfrc_applied[:] = 0.0
+        for _ in range(400):
+            err_z = 0.095 - float(data.xpos[bid, 2])
+            vz = float(data.cvel[bid, 5])
+            data.xfrc_applied[bid, 2] = 0.02 * 9.81 + 4.0 * err_z - 0.3 * vz
+            mujoco.mj_step(model, data)
+        z_lift_mm = float(data.xpos[bid, 2]) * 1000.0
+        assert z_lift_mm - z0_mm > 65.0, f"{pname} extraction stopped early: lift={z_lift_mm - z0_mm:.1f} mm"
+
+        # Release and verify clean gravity re-seating
+        data.xfrc_applied[:] = 0.0
+        for _ in range(600):
+            mujoco.mj_step(model, data)
+        z_reseat_mm = float(data.xpos[bid, 2]) * 1000.0
+        assert 18.7 <= z_reseat_mm <= 19.3, f"{pname} failed to re-seat: Z={z_reseat_mm:.2f} mm"
+
+
+@pytest.mark.skipif(not HAS_MUJOCO or not (ASSETS_ROOT / "NIST_Articulated").exists(), reason="mujoco or NIST missing")
+def test_nist_m16_threaded_fastener_helical_coupling_and_hollow_nut_mujoco() -> None:
+    """M16x2.0 nut must block 1 N / 5 N straight pull (<0.2 mm), couple 2.0 mm/rev under torque, and keep Ø16.6 mm bore open."""
+    nut_dir = ASSETS_ROOT / "NIST_Articulated" / "nist_threaded_fastener"
+    model = mujoco.MjModel.from_xml_path(str(nut_dir / "asset.xml"))
+    j_rev = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "RevoluteJoint")
+    j_pri = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "PrismaticJoint")
+    b_nut = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "m16_nut")
+
+    for f_pull in (1.0, 5.0):
+        data = mujoco.MjData(model)
+        for _ in range(500):
+            data.xfrc_applied[b_nut, 2] = f_pull
+            mujoco.mj_step(model, data)
+        lift_mm = float(data.qpos[model.jnt_qposadr[j_pri]]) * 1000.0
+        assert lift_mm < 0.2, f"M16 straight pull {f_pull} N lifted {lift_mm:.4f} mm (expected <0.2 mm)"
+
+    for target_deg, exp_mm in ((90.0, 0.50), (360.0, 2.00)):
+        data = mujoco.MjData(model)
+        target_rad = math.radians(target_deg)
+        for _ in range(1500):
+            q = float(data.qpos[model.jnt_qposadr[j_rev]])
+            qd = float(data.qvel[model.jnt_dofadr[j_rev]])
+            data.xfrc_applied[b_nut, 5] = float(np.clip(0.05 * (target_rad - q) - 0.001 * qd, -0.1, 0.1))
+            mujoco.mj_step(model, data)
+        z_mm = float(data.qpos[model.jnt_qposadr[j_pri]]) * 1000.0
+        assert math.isclose(z_mm, exp_mm, abs_tol=0.02), f"M16 {target_deg} deg gave {z_mm:.4f} mm != {exp_mm:.4f} mm"
+
+    # Verify 6-wall hollow hex nut collider leaves Ø16.6 mm bore open
+    nut_stls = sorted((nut_dir / "meshes").glob("m16_nut_col_*.stl"))
+    assert len(nut_stls) == 6
+    for sp in nut_stls:
+        nm = trimesh.load(str(sp), force="mesh")
+        nm.apply_scale(1000.0)
+        assert not bool(nm.contains([[0.0, 0.0, 7.0]])[0]), f"{sp.name} occludes M16 center bore"
+
+
+@pytest.mark.skipif(not HAS_MUJOCO or not (ASSETS_ROOT / "NIST_Articulated").exists(), reason="mujoco or NIST missing")
+def test_nist_sliding_connector_latch_interlock_mujoco() -> None:
+    """Bail at 0 deg must block 1 N & 10 N pull (<=3 mm), swing 0->60 deg cleanly, and allow full 44 mm pull open."""
+    lat_xml = ASSETS_ROOT / "NIST_Articulated" / "nist_sliding_connector_latch" / "asset.xml"
+    model = mujoco.MjModel.from_xml_path(str(lat_xml))
+    j_sl = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "connector_slide_joint")
+    j_ba = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "latch_lever_joint")
+    b_pl = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "connector_plug")
+
+    for f_pull in (1.0, 10.0):
+        data = mujoco.MjData(model)
+        for _ in range(800):
+            data.xfrc_applied[b_pl, 1] = f_pull
+            mujoco.mj_step(model, data)
+        slide_mm = float(data.qpos[model.jnt_qposadr[j_sl]]) * 1000.0
+        bail_deg = math.degrees(float(data.qpos[model.jnt_qposadr[j_ba]]))
+        assert slide_mm <= 3.0, f"Closed bail failed to block {f_pull} N pull: slide={slide_mm:.2f} mm"
+        assert bail_deg <= 2.0, f"Bail popped open under {f_pull} N pull: bail={bail_deg:.2f} deg"
+
+    # Swing bail from 0 -> 60 deg while plug mated, then extract plug with 1 N
+    data = mujoco.MjData(model)
+    for _ in range(600):
+        data.qfrc_applied[model.jnt_dofadr[j_ba]] = 0.08
+        mujoco.mj_step(model, data)
+    bail_open_deg = math.degrees(float(data.qpos[model.jnt_qposadr[j_ba]]))
+    assert bail_open_deg >= 58.0, f"Bail jammed while opening: {bail_open_deg:.2f} deg"
+
+    for _ in range(800):
+        data.qfrc_applied[model.jnt_dofadr[j_ba]] = 0.08
+        data.xfrc_applied[b_pl, 1] = 1.0
+        mujoco.mj_step(model, data)
+    slide_open_mm = float(data.qpos[model.jnt_qposadr[j_sl]]) * 1000.0
+    assert 43.0 <= slide_open_mm <= 45.0, f"Unlocked 1 N pull stopped at {slide_open_mm:.2f} mm (expected ~44 mm)"

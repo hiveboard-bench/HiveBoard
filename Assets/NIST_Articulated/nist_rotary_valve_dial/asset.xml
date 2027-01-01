@@ -2,26 +2,34 @@
 <mujoco model="nist_rotary_valve_dial">
   <compiler angle="radian" meshdir="meshes" autolimits="true" eulerseq="xyz"/>
   <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
+  <default>
+    <geom solref="0.004 1" solimp="0.95 0.99 0.001"/>
+    <joint solreflimit="0.004 1" solimplimit="0.95 0.99 0.001"/>
+  </default>
   <asset>
     <mesh name="dial_base_vis_mesh" file="dial_base_visual.obj" scale="1 1 1"/>
+    <mesh name="dial_base_col_mesh_00" file="dial_base_col_00.stl" scale="1 1 1"/>
     <material name="dial_base_base_pla" rgba="0.3000 0.3800 0.4800 1.0" specular="0.25" shininess="0.3"/>
     <mesh name="rotary_dial_vis_mesh" file="rotary_dial_visual.obj" scale="1 1 1"/>
-    <mesh name="rotary_dial_col_mesh" file="rotary_dial_collision.stl" scale="1 1 1"/>
+    <mesh name="rotary_dial_col_mesh_00" file="rotary_dial_col_00.stl" scale="1 1 1"/>
     <material name="rotary_dial_rotary_dial_pla" rgba="0.1800 0.5400 0.6600 1.0" specular="0.25" shininess="0.3"/>
   </asset>
   <worldbody>
     <body name="dial_base">
       <inertial pos="-0.00008865 -0.00000000 0.01042449" mass="0.03714413" fullinertia="1.4880884706e-05 1.4962848310e-05 2.6637749477e-05 4.1972226724e-22 5.4968011251e-08 5.2887860415e-23"/>
       <geom name="dial_base_visual" type="mesh" mesh="dial_base_vis_mesh" material="dial_base_base_pla" contype="0" conaffinity="0" group="1"/>
-      <geom name="dial_base_col_0" pos="0.000000 0.000000 0.007500" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="box" size="0.038000 0.038000 0.007500"/>
-      <geom name="dial_base_col_1" pos="0.000000 0.000000 0.019000" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="cylinder" size="0.030000 0.004000"/>
+      <geom name="dial_base_col_00" type="mesh" mesh="dial_base_col_mesh_00" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="dial_base_col_prim_00" pos="0.000000 0.000000 0.019000" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="cylinder" size="0.030000 0.004000"/>
+      <geom name="dial_base_col_prim_01" pos="-0.025000 0.000000 0.026800" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="box" size="0.003500 0.003500 0.004000"/>
       <site name="hiveboard_socket_origin" pos="0 0 0" size="0.003"/>
       <site name="hiveboard_mount_plane" pos="0.000000 0.000000 0.015000" size="0.003"/>
       <body name="rotary_dial" pos="0.00000000 0.00000000 0.02340000">
         <joint name="dial_revolute_joint" type="hinge" axis="0.000000 0.000000 1.000000" damping="0.025000" frictionloss="0.015000" limited="true" range="-2.356194 2.356194"/>
         <inertial pos="0.00020063 -0.00000000 0.01208480" mass="0.02500000" fullinertia="3.4444467770e-06 4.9840075617e-06 4.4167498907e-06 -6.0229116150e-16 3.4281160804e-08 -1.4615333072e-17"/>
         <geom name="rotary_dial_visual" type="mesh" mesh="rotary_dial_vis_mesh" material="rotary_dial_rotary_dial_pla" contype="0" conaffinity="0" group="1"/>
-        <geom name="rotary_dial_collision" type="mesh" mesh="rotary_dial_col_mesh" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+        <geom name="rotary_dial_col_00" type="mesh" mesh="rotary_dial_col_mesh_00" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+        <geom name="rotary_dial_col_prim_00" pos="0.000000 0.000000 0.005000" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="cylinder" size="0.019000 0.005000"/>
+        <geom name="rotary_dial_col_prim_01" pos="0.000000 0.000000 0.020000" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="box" size="0.020000 0.005000 0.011000"/>
       </body>
     </body>
   </worldbody>

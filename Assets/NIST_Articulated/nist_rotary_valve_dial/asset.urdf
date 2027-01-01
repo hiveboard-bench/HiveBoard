@@ -16,16 +16,22 @@
         <color rgba="0.3000 0.3800 0.4800 1.0"/>
       </material>
     </visual>
-    <collision>
-      <origin xyz="0.000000 0.000000 0.007500" rpy="0.000000 0.000000 0.000000"/>
+    <collision name="dial_base_col_00">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
-        <box size="0.076000 0.076000 0.015000"/>
+        <mesh filename="meshes/dial_base_col_00.stl" scale="1 1 1"/>
       </geometry>
     </collision>
-    <collision>
+    <collision name="dial_base_col_prim_00">
       <origin xyz="0.000000 0.000000 0.019000" rpy="0.000000 0.000000 0.000000"/>
       <geometry>
         <cylinder radius="0.030000" length="0.008000"/>
+      </geometry>
+    </collision>
+    <collision name="dial_base_col_prim_01">
+      <origin xyz="-0.025000 0.000000 0.026800" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <box size="0.007000 0.007000 0.008000"/>
       </geometry>
     </collision>
   </link>
@@ -44,10 +50,22 @@
         <color rgba="0.1800 0.5400 0.6600 1.0"/>
       </material>
     </visual>
-    <collision>
+    <collision name="rotary_dial_col_00">
       <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="meshes/rotary_dial_collision.stl" scale="1 1 1"/>
+        <mesh filename="meshes/rotary_dial_col_00.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="rotary_dial_col_prim_00">
+      <origin xyz="0.000000 0.000000 0.005000" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <cylinder radius="0.019000" length="0.010000"/>
+      </geometry>
+    </collision>
+    <collision name="rotary_dial_col_prim_01">
+      <origin xyz="0.000000 0.000000 0.020000" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <box size="0.040000 0.010000 0.022000"/>
       </geometry>
     </collision>
   </link>

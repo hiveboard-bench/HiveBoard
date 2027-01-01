@@ -99,13 +99,22 @@ class LinkSpec:
     inertial: InertialProperties
     visual_mesh_mm: trimesh.Trimesh | None = None
     collision_mesh_mm: trimesh.Trimesh | None = None
+    collision_meshes_mm: list[trimesh.Trimesh] = field(default_factory=list)
     collision_primitives: list[CollisionPrimitive] = field(default_factory=list)
     material_name: str = "hiveboard_pla"
     diffuse_rgb: tuple[float, float, float] = (0.68, 0.72, 0.78)
     roughness: float = 0.45
     metallic: float = 0.05
-    collision_approximation: Literal["convexDecomposition", "convexHull"] = "convexDecomposition"
+    collision_approximation: Literal["convexDecomposition", "convexHull"] = "convexHull"
     is_virtual: bool = False  # e.g., intermediate rot_pivot link in 2-DOF screw joints
+
+    def resolved_collision_meshes_mm(self) -> list[trimesh.Trimesh]:
+        """Return all convex collision mesh pieces (in mm) for this link."""
+        if self.collision_meshes_mm:
+            return list(self.collision_meshes_mm)
+        if self.collision_mesh_mm is not None:
+            return [self.collision_mesh_mm]
+        return []
 
 
 @dataclass
@@ -113,7 +122,7 @@ class JointSpec:
     """Definition of a kinematic joint connecting parent -> child links."""
 
     name: str
-    joint_type: Literal["fixed", "revolute", "continuous", "prismatic"]
+    joint_type: Literal["fixed", "revolute", "continuous", "prismatic", "floating"]
     parent: str
     child: str
     origin_xyz_m: tuple[float, float, float] = (0.0, 0.0, 0.0)
@@ -155,18 +164,24 @@ def _axis_token(axis: tuple[float, float, float]) -> str:
 def _write_link_meshes(
     spec: AssemblySpec,
     out_dir: Path,
-) -> dict[str, dict[str, str]]:
-    """Write SI-meter visual OBJ/MTL and collision STL meshes under ``out_dir/meshes/``.
+) -> dict[str, dict[str, Any]]:
+    """Write SI-meter visual OBJ/MTL and multi-piece convex collision STLs under ``out_dir/meshes/``.
 
-    Returns mapping ``link_name -> {"visual_obj": rel_path, "collision_stl": rel_path, ...}``.
+    Returns mapping ``link_name -> {"visual_obj": rel_path, "collision_stls": [rel_paths], ...}``.
     """
     meshes_dir = out_dir / "meshes"
     meshes_dir.mkdir(parents=True, exist_ok=True)
-    files_map: dict[str, dict[str, str]] = {}
+    files_map: dict[str, dict[str, Any]] = {}
 
     for link in spec.links:
-        rec: dict[str, str] = {}
+        rec: dict[str, Any] = {}
         lname = sanitize_identifier(link.name)
+
+        # Clean up any stale collision STLs from prior runs for this link
+        for stale in list(meshes_dir.glob(f"{lname}_col_*.stl")) + [meshes_dir / f"{lname}_collision.stl"]:
+            if stale.exists():
+                stale.unlink()
+
         if link.visual_mesh_mm is not None:
             vis_m = link.visual_mesh_mm.copy()
             vis_m.apply_scale(1e-3)
@@ -182,12 +197,19 @@ def _write_link_meshes(
             rec["visual_obj"] = f"meshes/{obj_p.name}"
             rec["visual_mtl"] = f"meshes/{mtl_p.name}"
 
-        if link.collision_mesh_mm is not None:
-            col_m = link.collision_mesh_mm.copy()
+        col_meshes = link.resolved_collision_meshes_mm()
+        col_stls: list[str] = []
+        for idx, cm in enumerate(col_meshes):
+            col_m = cm.copy()
+            if col_m.is_watertight and col_m.volume < 0.0:
+                col_m.invert()
             col_m.apply_scale(1e-3)
-            stl_p = meshes_dir / f"{lname}_collision.stl"
+            stl_p = meshes_dir / f"{lname}_col_{idx:02d}.stl"
             col_m.export(str(stl_p), file_type="stl")
-            rec["collision_stl"] = f"meshes/{stl_p.name}"
+            col_stls.append(f"meshes/{stl_p.name}")
+        if col_stls:
+            rec["collision_stls"] = col_stls
+            rec["collision_stl"] = col_stls[0]
 
         files_map[link.name] = rec
     return files_map
@@ -201,7 +223,7 @@ def _write_link_meshes(
 def export_urdf(
     spec: AssemblySpec,
     out_dir: Path,
-    mesh_files: dict[str, dict[str, str]],
+    mesh_files: dict[str, dict[str, Any]],
     filename: str = "asset.urdf",
 ) -> Path:
     """Export a clean, standards-compliant URDF matching HiveBoard conventions."""
@@ -262,35 +284,35 @@ def export_urdf(
             r, g, b = link.diffuse_rgb
             ET.SubElement(mat_el, "color", rgba=f"{r:.4f} {g:.4f} {b:.4f} 1.0")
 
-        # Non-blocking primitive colliders take precedence if specified; otherwise collision STL
-        if link.collision_primitives:
-            for prim in link.collision_primitives:
-                col_el = ET.SubElement(link_el, "collision")
-                ox, oy, oz = prim.origin_xyz_m
-                rr, pp, yy = prim.origin_rpy_rad
-                ET.SubElement(
-                    col_el,
-                    "origin",
-                    xyz=f"{ox:.6f} {oy:.6f} {oz:.6f}",
-                    rpy=f"{rr:.6f} {pp:.6f} {yy:.6f}",
-                )
-                geom_el = ET.SubElement(col_el, "geometry")
-                if prim.kind == "box":
-                    sx, sy, sz = prim.params_m
-                    ET.SubElement(geom_el, "box", size=f"{sx:.6f} {sy:.6f} {sz:.6f}")
-                elif prim.kind == "cylinder":
-                    rad, length = prim.params_m
-                    ET.SubElement(geom_el, "cylinder", radius=f"{rad:.6f}", length=f"{length:.6f}")
-                elif prim.kind == "sphere":
-                    (rad,) = prim.params_m
-                    ET.SubElement(geom_el, "sphere", radius=f"{rad:.6f}")
-        elif "collision_stl" in fmap:
-            col_el = ET.SubElement(link_el, "collision")
+        # Emit ALL convex mesh collision pieces AND ALL collision primitives
+        for idx, stl_rel in enumerate(fmap.get("collision_stls", [])):
+            col_el = ET.SubElement(link_el, "collision", name=f"{lname}_col_{idx:02d}")
             ET.SubElement(col_el, "origin", xyz="0 0 0", rpy="0 0 0")
             col_geom = ET.SubElement(col_el, "geometry")
-            ET.SubElement(col_geom, "mesh", filename=fmap["collision_stl"], scale="1 1 1")
+            ET.SubElement(col_geom, "mesh", filename=stl_rel, scale="1 1 1")
 
-    # Articulated / structural joints
+        for idx, prim in enumerate(link.collision_primitives):
+            col_el = ET.SubElement(link_el, "collision", name=f"{lname}_col_prim_{idx:02d}")
+            ox, oy, oz = prim.origin_xyz_m
+            rr, pp, yy = prim.origin_rpy_rad
+            ET.SubElement(
+                col_el,
+                "origin",
+                xyz=f"{ox:.6f} {oy:.6f} {oz:.6f}",
+                rpy=f"{rr:.6f} {pp:.6f} {yy:.6f}",
+            )
+            geom_el = ET.SubElement(col_el, "geometry")
+            if prim.kind == "box":
+                sx, sy, sz = prim.params_m
+                ET.SubElement(geom_el, "box", size=f"{sx:.6f} {sy:.6f} {sz:.6f}")
+            elif prim.kind == "cylinder":
+                rad, length = prim.params_m
+                ET.SubElement(geom_el, "cylinder", radius=f"{rad:.6f}", length=f"{length:.6f}")
+            elif prim.kind == "sphere":
+                (rad,) = prim.params_m
+                ET.SubElement(geom_el, "sphere", radius=f"{rad:.6f}")
+
+    # Articulated / structural / floating joints
     for j in spec.joints:
         j_el = ET.SubElement(robot, "joint", name=sanitize_identifier(j.name), type=j.joint_type)
         ox, oy, oz = j.origin_xyz_m
@@ -335,8 +357,8 @@ def export_urdf(
                     j_el,
                     "mimic",
                     joint=sanitize_identifier(j.mimic_joint),
-                    multiplier=f"{j.mimic_multiplier:.8f}",
-                    offset=f"{j.mimic_offset:.8f}",
+                    multiplier=f"{j.mimic_multiplier:.10f}",
+                    offset=f"{j.mimic_offset:.10f}",
                 )
 
     # Standardized HiveBoard socket & mount plane reference frames
@@ -613,25 +635,26 @@ def export_usda(
                 )
             )
             lines.append("")
-        if link.collision_primitives:
-            for idx, prim in enumerate(link.collision_primitives):
-                lines.extend(_usd_primitive_collider_block(f"Collision_{idx}", prim, indent="    "))
-                lines.append("")
-        elif link.collision_mesh_mm is not None:
-            col_m = link.collision_mesh_mm.copy()
+        for idx, cm in enumerate(link.resolved_collision_meshes_mm()):
+            col_m = cm.copy()
+            if col_m.is_watertight and col_m.volume < 0.0:
+                col_m.invert()
             col_m.apply_scale(1e-3)
             lines.extend(
                 _usd_mesh_block(
-                    "Collision",
+                    f"Collision_{idx:02d}",
                     col_m,
                     indent="    ",
                     is_collision=True,
-                    approximation=link.collision_approximation,
+                    approximation="convexHull",
                 )
             )
             lines.append("")
+        for idx, prim in enumerate(link.collision_primitives):
+            lines.extend(_usd_primitive_collider_block(f"CollisionPrim_{idx:02d}", prim, indent="    "))
+            lines.append("")
     else:
-        # Articulated multi-body assembly
+        # Articulated / multi-body assembly
         link_paths: dict[str, str] = {}
         for link in spec.links:
             lname = sanitize_identifier(link.name)
@@ -670,27 +693,28 @@ def export_usda(
                         is_collision=False,
                     )
                 )
-            if link.collision_primitives:
-                for idx, prim in enumerate(link.collision_primitives):
-                    lines.extend(
-                        _usd_primitive_collider_block(f"Collision_{idx}", prim, indent="        ")
-                    )
-            elif link.collision_mesh_mm is not None:
-                col_m = link.collision_mesh_mm.copy()
+            for idx, cm in enumerate(link.resolved_collision_meshes_mm()):
+                col_m = cm.copy()
+                if col_m.is_watertight and col_m.volume < 0.0:
+                    col_m.invert()
                 col_m.apply_scale(1e-3)
                 lines.extend(
                     _usd_mesh_block(
-                        "Collision",
+                        f"Collision_{idx:02d}",
                         col_m,
                         indent="        ",
                         is_collision=True,
-                        approximation=link.collision_approximation,
+                        approximation="convexHull",
                     )
+                )
+            for idx, prim in enumerate(link.collision_primitives):
+                lines.extend(
+                    _usd_primitive_collider_block(f"CollisionPrim_{idx:02d}", prim, indent="        ")
                 )
             lines.append("    }")
             lines.append("")
 
-        # Joints scope
+        # Joints scope (floating links remain independent unconstrained RigidBodies)
         lines.append('    def Scope "Joints"')
         lines.append("    {")
         if spec.fixed_base_in_sim:
@@ -708,6 +732,9 @@ def export_usda(
                 ]
             )
         for j in spec.joints:
+            if j.joint_type == "floating":
+                # Free rigid body placed at its seated world pose with NO constraining joint
+                continue
             jname = sanitize_identifier(j.name)
             b0 = link_paths[j.parent]
             b1 = link_paths[j.child]
@@ -744,6 +771,12 @@ def export_usda(
                 lines.append(f'            uniform token drive:{drv_ns}:physics:type = "force"')
                 lines.append(f"            float drive:{drv_ns}:physics:damping = {j.damping:.6f}")
                 lines.append(f"            float drive:{drv_ns}:physics:maxForce = {j.effort:.4f}")
+                if j.mimic_joint is not None:
+                    lines.append(
+                        f'            custom string hiveboard:mimicJoint = "{sanitize_identifier(j.mimic_joint)}"'
+                    )
+                    lines.append(f"            custom double hiveboard:mimicMultiplier = {j.mimic_multiplier:.10f}")
+                    lines.append(f"            custom double hiveboard:mimicOffset = {j.mimic_offset:.10f}")
             lines.append("        }")
         lines.append("    }")
         lines.append("")
@@ -780,7 +813,7 @@ def export_usda(
 def export_mjcf(
     spec: AssemblySpec,
     out_dir: Path,
-    mesh_files: dict[str, dict[str, str]],
+    mesh_files: dict[str, dict[str, Any]],
     filename: str = "asset.xml",
 ) -> Path:
     """Export a clean, standalone MuJoCo MJCF (.xml) model validated against MuJoCo."""
@@ -795,6 +828,9 @@ def export_mjcf(
         eulerseq="xyz",
     )
     ET.SubElement(mj, "option", timestep="0.002", gravity="0 0 -9.81", integrator="implicitfast")
+    default_el = ET.SubElement(mj, "default")
+    ET.SubElement(default_el, "geom", solref="0.004 1", solimp="0.95 0.99 0.001")
+    ET.SubElement(default_el, "joint", solreflimit="0.004 1", solimplimit="0.95 0.99 0.001")
 
     asset_el = ET.SubElement(mj, "asset")
     seen_mats: set[str] = set()
@@ -810,12 +846,12 @@ def export_mjcf(
                 file=Path(fmap["visual_obj"]).name,
                 scale="1 1 1",
             )
-        if "collision_stl" in fmap and not link.collision_primitives:
+        for idx, stl_rel in enumerate(fmap.get("collision_stls", [])):
             ET.SubElement(
                 asset_el,
                 "mesh",
-                name=f"{lname}_col_mesh",
-                file=Path(fmap["collision_stl"]).name,
+                name=f"{lname}_col_mesh_{idx:02d}",
+                file=Path(stl_rel).name,
                 scale="1 1 1",
             )
         mname = f"{lname}_{link.material_name}"
@@ -833,6 +869,12 @@ def export_mjcf(
 
     worldbody = ET.SubElement(mj, "worldbody")
     link_map = {lk.name: lk for lk in spec.links}
+    poses = _compute_world_link_poses(spec)
+    R_board = (
+        rpy_to_rotation_matrix((0.0, math.pi / 2.0, 0.0))
+        if spec.board_normal == "+x"
+        else np.eye(3, dtype=np.float64)
+    )
     children_by_parent: dict[str, list[JointSpec]] = {lk.name: [] for lk in spec.links}
     for j in spec.joints:
         children_by_parent.setdefault(j.parent, []).append(j)
@@ -842,11 +884,20 @@ def export_mjcf(
         link_name: str,
         incoming_joint: JointSpec | None,
         is_root: bool,
+        is_floating_child: bool = False,
     ) -> None:
         lk = link_map[link_name]
         lname = sanitize_identifier(lk.name)
         body_attrib: dict[str, str] = {"name": lname}
-        if incoming_joint is not None:
+        if is_floating_child:
+            p_w, R_w = poses.get(link_name, (np.zeros(3), np.eye(3)))
+            p_w = R_board @ p_w
+            R_w = R_board @ R_w
+            body_attrib["pos"] = f"{p_w[0]:.8f} {p_w[1]:.8f} {p_w[2]:.8f}"
+            qw, qx, qy, qz = rotmat_to_quat_wxyz(R_w)
+            if abs(qw - 1.0) > 1e-9 or abs(qx) > 1e-9 or abs(qy) > 1e-9 or abs(qz) > 1e-9:
+                body_attrib["quat"] = f"{qw:.8f} {qx:.8f} {qy:.8f} {qz:.8f}"
+        elif incoming_joint is not None:
             ox, oy, oz = incoming_joint.origin_xyz_m
             rr, pp, yy = incoming_joint.origin_rpy_rad
             body_attrib["pos"] = f"{ox:.8f} {oy:.8f} {oz:.8f}"
@@ -854,15 +905,15 @@ def export_mjcf(
                 qw, qx, qy, qz = rotmat_to_quat_wxyz(rpy_to_rotation_matrix((rr, pp, yy)))
                 body_attrib["quat"] = f"{qw:.8f} {qx:.8f} {qy:.8f} {qz:.8f}"
         elif is_root and spec.board_normal == "+x":
-            qw, qx, qy, qz = rotmat_to_quat_wxyz(rpy_to_rotation_matrix((0.0, math.pi / 2.0, 0.0)))
+            qw, qx, qy, qz = rotmat_to_quat_wxyz(R_board)
             body_attrib["quat"] = f"{qw:.8f} {qx:.8f} {qy:.8f} {qz:.8f}"
 
         body_el = ET.SubElement(parent_el, "body", **body_attrib)
 
-        if is_root and not spec.fixed_base_in_sim:
+        if (is_root and not spec.fixed_base_in_sim) or is_floating_child:
             ET.SubElement(body_el, "freejoint", name=f"{lname}_freejoint")
 
-        if incoming_joint is not None and incoming_joint.joint_type != "fixed":
+        if incoming_joint is not None and incoming_joint.joint_type not in ("fixed", "floating"):
             j = incoming_joint
             j_attrib: dict[str, str] = {
                 "name": sanitize_identifier(j.name),
@@ -907,45 +958,46 @@ def export_mjcf(
                 group="1",
             )
 
-        if lk.collision_primitives:
-            for idx, prim in enumerate(lk.collision_primitives):
-                ox, oy, oz = prim.origin_xyz_m
-                g_attr: dict[str, str] = {
-                    "name": f"{lname}_col_{idx}",
-                    "pos": f"{ox:.6f} {oy:.6f} {oz:.6f}",
-                    "contype": "1",
-                    "conaffinity": "1",
-                    "group": "3",
-                    "rgba": "0.2 0.7 0.2 0.35",
-                }
-                if any(abs(v) > 1e-9 for v in prim.origin_rpy_rad):
-                    qw, qx, qy, qz = rotmat_to_quat_wxyz(rpy_to_rotation_matrix(prim.origin_rpy_rad))
-                    g_attr["quat"] = f"{qw:.6f} {qx:.6f} {qy:.6f} {qz:.6f}"
-                if prim.kind == "box":
-                    sx, sy, sz = prim.params_m
-                    g_attr["type"] = "box"
-                    g_attr["size"] = f"{sx*0.5:.6f} {sy*0.5:.6f} {sz*0.5:.6f}"
-                elif prim.kind == "cylinder":
-                    rad, length = prim.params_m
-                    g_attr["type"] = "cylinder"
-                    g_attr["size"] = f"{rad:.6f} {length*0.5:.6f}"
-                elif prim.kind == "sphere":
-                    (rad,) = prim.params_m
-                    g_attr["type"] = "sphere"
-                    g_attr["size"] = f"{rad:.6f}"
-                ET.SubElement(body_el, "geom", **g_attr)
-        elif "collision_stl" in fmap:
+        # Emit ALL convex mesh collision pieces AND ALL primitive colliders
+        for idx in range(len(fmap.get("collision_stls", []))):
             ET.SubElement(
                 body_el,
                 "geom",
-                name=f"{lname}_collision",
+                name=f"{lname}_col_{idx:02d}",
                 type="mesh",
-                mesh=f"{lname}_col_mesh",
+                mesh=f"{lname}_col_mesh_{idx:02d}",
                 contype="1",
                 conaffinity="1",
                 group="3",
                 rgba="0.2 0.7 0.2 0.35",
             )
+
+        for idx, prim in enumerate(lk.collision_primitives):
+            ox, oy, oz = prim.origin_xyz_m
+            g_attr: dict[str, str] = {
+                "name": f"{lname}_col_prim_{idx:02d}",
+                "pos": f"{ox:.6f} {oy:.6f} {oz:.6f}",
+                "contype": "1",
+                "conaffinity": "1",
+                "group": "3",
+                "rgba": "0.2 0.7 0.2 0.35",
+            }
+            if any(abs(v) > 1e-9 for v in prim.origin_rpy_rad):
+                qw, qx, qy, qz = rotmat_to_quat_wxyz(rpy_to_rotation_matrix(prim.origin_rpy_rad))
+                g_attr["quat"] = f"{qw:.6f} {qx:.6f} {qy:.6f} {qz:.6f}"
+            if prim.kind == "box":
+                sx, sy, sz = prim.params_m
+                g_attr["type"] = "box"
+                g_attr["size"] = f"{sx*0.5:.6f} {sy*0.5:.6f} {sz*0.5:.6f}"
+            elif prim.kind == "cylinder":
+                rad, length = prim.params_m
+                g_attr["type"] = "cylinder"
+                g_attr["size"] = f"{rad:.6f} {length*0.5:.6f}"
+            elif prim.kind == "sphere":
+                (rad,) = prim.params_m
+                g_attr["type"] = "sphere"
+                g_attr["size"] = f"{rad:.6f}"
+            ET.SubElement(body_el, "geom", **g_attr)
 
         if is_root:
             bs = spec.base_spec
@@ -960,50 +1012,75 @@ def export_mjcf(
             )
 
         for cj in children_by_parent.get(link_name, []):
-            _add_body(body_el, cj.child, incoming_joint=cj, is_root=False)
+            if cj.joint_type == "floating":
+                # Free-body child must be placed directly under <worldbody> with <freejoint>
+                _add_body(worldbody, cj.child, incoming_joint=cj, is_root=False, is_floating_child=True)
+            else:
+                _add_body(body_el, cj.child, incoming_joint=cj, is_root=False, is_floating_child=False)
 
     _add_body(worldbody, spec.root_link, incoming_joint=None, is_root=True)
 
-    # Contact exclusions between directly jointed parent-child pairs (and sibling links in mechanisms)
-    if spec.joints:
-        contact_el = ET.SubElement(mj, "contact")
+    # Contact exclusions between directly jointed parent-child pairs (NEVER exclude floating bodies!)
+    constrained_joints = [j for j in spec.joints if j.joint_type != "floating"]
+    if constrained_joints:
         seen_pairs: set[tuple[str, str]] = set()
-        for j in spec.joints:
+        exclude_pairs: list[tuple[str, str]] = []
+        for j in constrained_joints:
             p_id, c_id = sanitize_identifier(j.parent), sanitize_identifier(j.child)
             pair = (min(p_id, c_id), max(p_id, c_id))
             if pair not in seen_pairs:
                 seen_pairs.add(pair)
-                ET.SubElement(contact_el, "exclude", body1=pair[0], body2=pair[1])
+                exclude_pairs.append(pair)
             # Also exclude grandparent -> child (for 2-DOF screw joints via rot_pivot)
-            for j2 in spec.joints:
+            for j2 in constrained_joints:
                 if j2.child == j.parent:
                     gp_id = sanitize_identifier(j2.parent)
                     gp_pair = (min(gp_id, c_id), max(gp_id, c_id))
                     if gp_pair not in seen_pairs:
                         seen_pairs.add(gp_pair)
-                        ET.SubElement(contact_el, "exclude", body1=gp_pair[0], body2=gp_pair[1])
+                        exclude_pairs.append(gp_pair)
             # Also exclude coupled mimic sibling bodies (e.g., meshing spur gears driven by equality)
             if j.mimic_joint is not None:
-                for j2 in spec.joints:
+                for j2 in constrained_joints:
                     if j2.name == j.mimic_joint:
                         sib_id = sanitize_identifier(j2.child)
                         sib_pair = (min(sib_id, c_id), max(sib_id, c_id))
                         if sib_pair not in seen_pairs:
                             seen_pairs.add(sib_pair)
-                            ET.SubElement(contact_el, "exclude", body1=sib_pair[0], body2=sib_pair[1])
+                            exclude_pairs.append(sib_pair)
+        if exclude_pairs:
+            contact_el = ET.SubElement(mj, "contact")
+            for b1, b2 in exclude_pairs:
+                ET.SubElement(contact_el, "exclude", body1=b1, body2=b2)
 
-    # Mimic / coupled joint equality constraints (e.g., meshing spur gears)
-    mimic_joints = [j for j in spec.joints if j.mimic_joint is not None]
+    # Mimic / coupled joint equality constraints (e.g., meshing spur gears, M16 threaded screw).
+    # Note: MuJoCo scales equality constraint regularization by diagApprox = invweight(j1) + invweight(j2)
+    # without weighting by polycoef[1]^2. Whenever 0 < |multiplier| < 1 (e.g. screw lead 0.000318 m/rad),
+    # emit the mathematically identical inverted equation q_master = (-off/m) + (1/m) * q_slave so |a1| >= 1,
+    # keeping constraint stiffness exact without compliance drift.
+    mimic_joints = [j for j in constrained_joints if j.mimic_joint is not None]
     if mimic_joints:
         eq_el = ET.SubElement(mj, "equality")
         for j in mimic_joints:
+            j_slave = sanitize_identifier(j.name)
+            j_master = sanitize_identifier(j.mimic_joint)  # type: ignore[arg-type]
+            m_val = float(j.mimic_multiplier)
+            off_val = float(j.mimic_offset)
+            if 0.0 < abs(m_val) < 1.0:
+                j1_name, j2_name = j_master, j_slave
+                a1 = 1.0 / m_val
+                a0 = -off_val / m_val
+            else:
+                j1_name, j2_name = j_slave, j_master
+                a1 = m_val
+                a0 = off_val
             ET.SubElement(
                 eq_el,
                 "joint",
-                joint1=sanitize_identifier(j.name),
-                joint2=sanitize_identifier(j.mimic_joint),  # type: ignore[arg-type]
-                polycoef=f"{j.mimic_offset:.8f} {j.mimic_multiplier:.8f} 0 0 0",
-                solref="0.002 1",
+                joint1=j1_name,
+                joint2=j2_name,
+                polycoef=f"{a0:.10f} {a1:.10f} 0 0 0",
+                solref="0.004 1",
                 solimp="0.99 0.999 0.0001",
             )
 

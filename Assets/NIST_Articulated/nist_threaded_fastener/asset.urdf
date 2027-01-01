@@ -16,19 +16,19 @@
         <color rgba="0.3400 0.4200 0.5200 1.0"/>
       </material>
     </visual>
-    <collision>
-      <origin xyz="0.000000 0.000000 0.007500" rpy="0.000000 0.000000 0.000000"/>
+    <collision name="fastener_base_col_00">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
-        <box size="0.076000 0.076000 0.015000"/>
+        <mesh filename="meshes/fastener_base_col_00.stl" scale="1 1 1"/>
       </geometry>
     </collision>
-    <collision>
+    <collision name="fastener_base_col_prim_00">
       <origin xyz="0.000000 0.000000 0.017500" rpy="0.000000 0.000000 0.000000"/>
       <geometry>
         <cylinder radius="0.017000" length="0.005000"/>
       </geometry>
     </collision>
-    <collision>
+    <collision name="fastener_base_col_prim_01">
       <origin xyz="0.000000 0.000000 0.037000" rpy="0.000000 0.000000 0.000000"/>
       <geometry>
         <cylinder radius="0.008000" length="0.034000"/>
@@ -57,20 +57,50 @@
         <color rgba="0.7600 0.5600 0.2200 1.0"/>
       </material>
     </visual>
-    <collision>
+    <collision name="m16_nut_col_00">
       <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="meshes/m16_nut_collision.stl" scale="1 1 1"/>
+        <mesh filename="meshes/m16_nut_col_00.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="m16_nut_col_01">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/m16_nut_col_01.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="m16_nut_col_02">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/m16_nut_col_02.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="m16_nut_col_03">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/m16_nut_col_03.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="m16_nut_col_04">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/m16_nut_col_04.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="m16_nut_col_05">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/m16_nut_col_05.stl" scale="1 1 1"/>
       </geometry>
     </collision>
   </link>
-  <joint name="RevoluteJoint" type="continuous">
+  <joint name="RevoluteJoint" type="revolute">
     <origin xyz="0.00000000 0.00000000 0.02020000" rpy="0.00000000 0.00000000 0.00000000"/>
     <parent link="fastener_base"/>
     <child link="rot_pivot"/>
     <axis xyz="0.000000 0.000000 1.000000"/>
-    <limit effort="50.0000" velocity="6.0000"/>
-    <dynamics damping="0.010000" friction="0.008000"/>
+    <limit lower="0.000000" upper="69.115038" effort="50.0000" velocity="6.0000"/>
+    <dynamics damping="0.010000" friction="0.015000"/>
   </joint>
   <joint name="PrismaticJoint" type="prismatic">
     <origin xyz="0.00000000 0.00000000 0.00000000" rpy="0.00000000 0.00000000 0.00000000"/>
@@ -79,6 +109,7 @@
     <axis xyz="0.000000 0.000000 1.000000"/>
     <limit lower="0.000000" upper="0.022000" effort="100.0000" velocity="1.0000"/>
     <dynamics damping="0.050000" friction="0.030000"/>
+    <mimic joint="RevoluteJoint" multiplier="0.0003183099" offset="0.0000000000"/>
   </joint>
   <link name="hiveboard_socket_origin"/>
   <joint name="hiveboard_socket_origin_joint" type="fixed">

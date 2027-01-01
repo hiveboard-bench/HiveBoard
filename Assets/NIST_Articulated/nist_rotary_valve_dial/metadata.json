@@ -3,6 +3,8 @@
   "asset_name": "nist_rotary_valve_dial",
   "articulated": true,
   "dof_count": 1,
+  "constrained_joint_count": 1,
+  "floating_body_count": 0,
   "hiveboard_base": {
     "source_file": "Base.stl",
     "sha256": "b66331a6df6c97566682f92300cc66223f490d1959dedb6fc010e06a31a4024c",

@@ -2,7 +2,9 @@
   "schema_version": "hiveboard-articulated-asset-v1.0",
   "asset_name": "nist_multi_peg_insertion",
   "articulated": true,
-  "dof_count": 3,
+  "dof_count": 18,
+  "constrained_joint_count": 0,
+  "floating_body_count": 3,
   "hiveboard_base": {
     "source_file": "Base.stl",
     "sha256": "b66331a6df6c97566682f92300cc66223f490d1959dedb6fc010e06a31a4024c",
@@ -85,9 +87,9 @@
       "is_virtual": false,
       "mass_kg": 0.02,
       "center_of_mass_m": [
-        1.2675298662131273e-19,
-        -1.3342419644348707e-19,
-        0.020643137234316024
+        -2.1318537100936207e-19,
+        8.691403587304761e-20,
+        0.021012835083657647
       ],
       "is_positive_definite": true
     },
@@ -96,9 +98,9 @@
       "is_virtual": false,
       "mass_kg": 0.02,
       "center_of_mass_m": [
-        -5.1448529250943175e-20,
-        -1.4148345544009372e-19,
-        0.020292413325777782
+        -1.264625765810733e-19,
+        -2.529251531621466e-20,
+        0.020655554048468774
       ],
       "is_positive_definite": true
     },
@@ -107,9 +109,9 @@
       "is_virtual": false,
       "mass_kg": 0.02,
       "center_of_mass_m": [
-        -5.068412737145711e-20,
-        2.5342063685728554e-20,
-        0.020152864561308496
+        -1.4949758280892918e-19,
+        -6.229065950372049e-20,
+        0.020513405610628227
       ],
       "is_positive_definite": true
     }
@@ -117,7 +119,7 @@
   "joints": [
     {
       "name": "round_peg_joint",
-      "type": "prismatic",
+      "type": "floating",
       "parent": "peg_block_base",
       "child": "round_peg",
       "axis": [
@@ -128,18 +130,18 @@
       "origin_xyz_m": [
         -0.016,
         0.0095,
-        0.0192
+        0.01915
       ],
-      "lower": 0.0,
-      "upper": 0.028,
-      "damping": 0.08,
-      "friction": 0.05,
+      "lower": null,
+      "upper": null,
+      "damping": 0.02,
+      "friction": 0.01,
       "mimic_joint": null,
       "mimic_multiplier": null
     },
     {
       "name": "square_peg_joint",
-      "type": "prismatic",
+      "type": "floating",
       "parent": "peg_block_base",
       "child": "square_peg",
       "axis": [
@@ -150,18 +152,18 @@
       "origin_xyz_m": [
         0.016,
         0.0095,
-        0.0192
+        0.01915
       ],
-      "lower": 0.0,
-      "upper": 0.028,
-      "damping": 0.08,
-      "friction": 0.05,
+      "lower": null,
+      "upper": null,
+      "damping": 0.02,
+      "friction": 0.01,
       "mimic_joint": null,
       "mimic_multiplier": null
     },
     {
       "name": "hex_peg_joint",
-      "type": "prismatic",
+      "type": "floating",
       "parent": "peg_block_base",
       "child": "hex_peg",
       "axis": [
@@ -172,12 +174,12 @@
       "origin_xyz_m": [
         0.0,
         -0.0115,
-        0.0192
+        0.01915
       ],
-      "lower": 0.0,
-      "upper": 0.028,
-      "damping": 0.08,
-      "friction": 0.05,
+      "lower": null,
+      "upper": null,
+      "damping": 0.02,
+      "friction": 0.01,
       "mimic_joint": null,
       "mimic_multiplier": null
     }
@@ -200,11 +202,11 @@
       "triangles": 300,
       "is_watertight": true,
       "euler_number": 2,
-      "volume_mm3": 5166.358093222537,
+      "volume_mm3": 5254.302429518176,
       "extents_mm": [
         17.0,
         17.0,
-        38.5
+        39.20000076293945
       ]
     },
     "square_peg": {
@@ -212,11 +214,11 @@
       "triangles": 204,
       "is_watertight": true,
       "euler_number": 2,
-      "volume_mm3": 5359.276054445317,
+      "volume_mm3": 5450.760183473029,
       "extents_mm": [
         17.0,
         17.0,
-        38.5
+        39.20000076293945
       ]
     },
     "hex_peg": {
@@ -224,11 +226,11 @@
       "triangles": 212,
       "is_watertight": true,
       "euler_number": 2,
-      "volume_mm3": 5440.102950382164,
+      "volume_mm3": 5533.070147429981,
       "extents_mm": [
         17.0,
         17.0,
-        38.5
+        39.20000076293945
       ]
     }
   },
@@ -239,9 +241,12 @@
       "square_11mm",
       "hex_12mm_ftf"
     ],
+    "peg_mobility": "free_body_6dof (URDF floating / MJCF freejoint / USD independent RigidBody)",
     "radial_clearance_mm": 0.3,
     "well_depth_mm": 22.0,
-    "task_goal": "Extract and re-insert all 3 profile pegs until flush seated (q = 0.000 m).",
+    "well_floor_z_mm": 19.0,
+    "block_top_z_mm": 41.0,
+    "task_goal": "Extract all 3 free-body profile pegs completely clear of the 41 mm block and re-seat them flush onto the 19 mm well floors.",
     "recommended_infill": "25% PLA (vertical peg orientation, 0.20 mm layers)"
   },
   "files": {

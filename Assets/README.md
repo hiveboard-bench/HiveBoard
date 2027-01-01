@@ -47,9 +47,9 @@ Articulated industrial dexterity mechanisms inspired by NIST Assembly Task Board
 | Task | Footprint | DOFs & Joint Types | Printable Parts | Dexterity Task Goal | Directory |
 | --- | --- | --- | --- | --- | --- |
 | `nist_spur_gear_meshing` | `2-hex` | 2 (`continuous` × 2, coupled `-14/10` ratio) | 3 STLs | Crank 14T driver gear `>= 360°` smoothly driving meshing 10T gear | [`NIST_Articulated/nist_spur_gear_meshing/`](NIST_Articulated/nist_spur_gear_meshing/) |
-| `nist_multi_peg_insertion` | `1-hex` | 3 (`prismatic` × 3, `0..28 mm`) | 4 STLs | Extract and re-seat round, square, and hex pegs flush into wells | [`NIST_Articulated/nist_multi_peg_insertion/`](NIST_Articulated/nist_multi_peg_insertion/) |
-| `nist_threaded_fastener` | `1-hex` | 2 (`continuous` + `prismatic`, `0..22 mm`) | 2 STLs | Thread ISO M16×2.0 hex nut down stud until seated on flange | [`NIST_Articulated/nist_threaded_fastener/`](NIST_Articulated/nist_threaded_fastener/) |
-| `nist_sliding_connector_latch` | `2-hex` | 2 (`prismatic` `44 mm` + `revolute` `60°`) | 3 STLs | Open locking bail, insert rectangular plug fully, re-engage bail | [`NIST_Articulated/nist_sliding_connector_latch/`](NIST_Articulated/nist_sliding_connector_latch/) |
-| `nist_rotary_valve_dial` | `1-hex` | 1 (`revolute`, `±135°`, 7 index ticks) | 2 STLs | Rotate fluted T-wing pointer dial to target detent within `±3°` | [`NIST_Articulated/nist_rotary_valve_dial/`](NIST_Articulated/nist_rotary_valve_dial/) |
+| `nist_multi_peg_insertion` | `1-hex` | 18 (`floating` 6-DOF × 3 free-body pegs + 3 hollow wells) | 4 STLs | Extract round, square, and hex pegs freely (`>60 mm`) and re-seat flush into wells | [`NIST_Articulated/nist_multi_peg_insertion/`](NIST_Articulated/nist_multi_peg_insertion/) |
+| `nist_threaded_fastener` | `1-hex` | 2 (`revolute` 11-turn + coupled helical `prismatic`, `2.0 mm/rev`) | 2 STLs | Thread ISO M16×2.0 hex nut down stud (`0.5 mm/90°`, blocks straight pull) | [`NIST_Articulated/nist_threaded_fastener/`](NIST_Articulated/nist_threaded_fastener/) |
+| `nist_sliding_connector_latch` | `2-hex` | 2 (`prismatic` `44 mm` + self-locking `revolute` bail `60°`) | 3 STLs | Swing locking bail open (`0°→60°`), extract/insert plug, re-engage bail to lock | [`NIST_Articulated/nist_sliding_connector_latch/`](NIST_Articulated/nist_sliding_connector_latch/) |
+| `nist_rotary_valve_dial` | `1-hex` | 1 (`revolute`, `±135°`, 7 index ticks, exact 10 mm wing collider) | 2 STLs | Pinch 10 mm T-wing pointer dial and rotate to target detent within `±3°` | [`NIST_Articulated/nist_rotary_valve_dial/`](NIST_Articulated/nist_rotary_valve_dial/) |
 
 See [`manifest.json`](manifest.json) for the complete machine-readable catalog.

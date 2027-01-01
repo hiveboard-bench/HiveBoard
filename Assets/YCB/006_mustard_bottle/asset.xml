@@ -2,9 +2,17 @@
 <mujoco model="hb_006_mustard_bottle">
   <compiler angle="radian" meshdir="meshes" autolimits="true" eulerseq="xyz"/>
   <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
+  <default>
+    <geom solref="0.004 1" solimp="0.95 0.99 0.001"/>
+    <joint solreflimit="0.004 1" solimplimit="0.95 0.99 0.001"/>
+  </default>
   <asset>
     <mesh name="hb_006_mustard_bottle_link_vis_mesh" file="hb_006_mustard_bottle_link_visual.obj" scale="1 1 1"/>
-    <mesh name="hb_006_mustard_bottle_link_col_mesh" file="hb_006_mustard_bottle_link_collision.stl" scale="1 1 1"/>
+    <mesh name="hb_006_mustard_bottle_link_col_mesh_00" file="hb_006_mustard_bottle_link_col_00.stl" scale="1 1 1"/>
+    <mesh name="hb_006_mustard_bottle_link_col_mesh_01" file="hb_006_mustard_bottle_link_col_01.stl" scale="1 1 1"/>
+    <mesh name="hb_006_mustard_bottle_link_col_mesh_02" file="hb_006_mustard_bottle_link_col_02.stl" scale="1 1 1"/>
+    <mesh name="hb_006_mustard_bottle_link_col_mesh_03" file="hb_006_mustard_bottle_link_col_03.stl" scale="1 1 1"/>
+    <mesh name="hb_006_mustard_bottle_link_col_mesh_04" file="hb_006_mustard_bottle_link_col_04.stl" scale="1 1 1"/>
     <material name="hb_006_mustard_bottle_link_hiveboard_pla" rgba="0.8800 0.6800 0.1400 1.0" specular="0.25" shininess="0.3"/>
   </asset>
   <worldbody>
@@ -12,7 +20,11 @@
       <freejoint name="hb_006_mustard_bottle_link_freejoint"/>
       <inertial pos="-0.00000000 0.00000000 0.06212583" mass="0.23813042" fullinertia="3.4781979938e-04 3.6888809624e-04 7.9059434732e-05 -1.5806236146e-14 7.5434477690e-15 -4.3433460418e-15"/>
       <geom name="hb_006_mustard_bottle_link_visual" type="mesh" mesh="hb_006_mustard_bottle_link_vis_mesh" material="hb_006_mustard_bottle_link_hiveboard_pla" contype="0" conaffinity="0" group="1"/>
-      <geom name="hb_006_mustard_bottle_link_collision" type="mesh" mesh="hb_006_mustard_bottle_link_col_mesh" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_006_mustard_bottle_link_col_00" type="mesh" mesh="hb_006_mustard_bottle_link_col_mesh_00" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_006_mustard_bottle_link_col_01" type="mesh" mesh="hb_006_mustard_bottle_link_col_mesh_01" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_006_mustard_bottle_link_col_02" type="mesh" mesh="hb_006_mustard_bottle_link_col_mesh_02" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_006_mustard_bottle_link_col_03" type="mesh" mesh="hb_006_mustard_bottle_link_col_mesh_03" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_006_mustard_bottle_link_col_04" type="mesh" mesh="hb_006_mustard_bottle_link_col_mesh_04" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
       <site name="hiveboard_socket_origin" pos="0 0 0" size="0.003"/>
       <site name="hiveboard_mount_plane" pos="0.000000 0.000000 0.015000" size="0.003"/>
     </body>

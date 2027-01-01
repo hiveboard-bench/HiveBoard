@@ -75,18 +75,76 @@ def Xform "nist_spur_gear_meshing" (
             uniform token subdivisionScheme = "none"
             rel material:binding = </nist_spur_gear_meshing/Looks/gear_base_base_pla>
         }
-        def Cube "Collision_0" (
+        def Mesh "Collision_00" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.044050, -0.038148, 0.000000), (0.044050, 0.038148, 0.019000)]
+            int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+            int[] faceVertexIndices = [0, 1, 7, 0, 7, 6, 1, 2, 8, 1, 8, 7, 2, 3, 9, 2, 9, 8, 3, 4, 10, 3, 10, 9, 4, 5, 11, 4, 11, 10, 5, 0, 6, 5, 6, 11, 0, 2, 1, 6, 7, 8, 0, 3, 2, 6, 8, 9, 0, 4, 3, 6, 9, 10, 0, 5, 4, 6, 10, 11]
+            point3f[] points = [(0.044050, 0.000000, 0.000000), (0.022025, 0.038148, 0.000000), (-0.022025, 0.038148, 0.000000), (-0.044050, 0.000000, 0.000000), (-0.022025, -0.038148, 0.000000), (0.022025, -0.038148, 0.000000), (0.044050, 0.000000, 0.019000), (0.022025, 0.038148, 0.019000), (-0.022025, 0.038148, 0.019000), (-0.044050, 0.000000, 0.019000), (-0.022025, -0.038148, 0.019000), (0.022025, -0.038148, 0.019000)]
+            normal3f[] normals = [(0.79241, 0.00000, -0.60999), (0.39620, 0.68624, -0.60999), (-0.39620, 0.68624, -0.60999), (-0.79241, 0.00000, -0.60999), (-0.39620, -0.68624, -0.60999), (0.39620, -0.68624, -0.60999), (0.79241, -0.00000, 0.60999), (0.39620, 0.68624, 0.60999), (-0.39620, 0.68624, 0.60999), (-0.79241, 0.00000, 0.60999), (-0.39620, -0.68624, 0.60999), (0.39620, -0.68624, 0.60999)] (
+                interpolation = "vertex"
+            )
+            uniform token subdivisionScheme = "none"
+            uniform token purpose = "guide"
+            uniform token physics:approximation = "convexHull"
+        }
+        def Mesh "Collision_01" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.044050, 0.048454, 0.000000), (0.044050, 0.124751, 0.019000)]
+            int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+            int[] faceVertexIndices = [0, 1, 7, 0, 7, 6, 1, 2, 8, 1, 8, 7, 2, 3, 9, 2, 9, 8, 3, 4, 10, 3, 10, 9, 4, 5, 11, 4, 11, 10, 5, 0, 6, 5, 6, 11, 0, 2, 1, 6, 7, 8, 0, 3, 2, 6, 8, 9, 0, 4, 3, 6, 9, 10, 0, 5, 4, 6, 10, 11]
+            point3f[] points = [(0.044050, 0.086603, 0.000000), (0.022025, 0.124751, 0.000000), (-0.022025, 0.124751, 0.000000), (-0.044050, 0.086603, 0.000000), (-0.022025, 0.048454, 0.000000), (0.022025, 0.048454, 0.000000), (0.044050, 0.086603, 0.019000), (0.022025, 0.124751, 0.019000), (-0.022025, 0.124751, 0.019000), (-0.044050, 0.086603, 0.019000), (-0.022025, 0.048454, 0.019000), (0.022025, 0.048454, 0.019000)]
+            normal3f[] normals = [(0.79241, 0.00000, -0.60999), (0.39620, 0.68624, -0.60999), (-0.39620, 0.68624, -0.60999), (-0.79241, 0.00000, -0.60999), (-0.39620, -0.68624, -0.60999), (0.39620, -0.68624, -0.60999), (0.79241, 0.00000, 0.60999), (0.39620, 0.68624, 0.60999), (-0.39620, 0.68624, 0.60999), (-0.79241, 0.00000, 0.60999), (-0.39620, -0.68624, 0.60999), (0.39620, -0.68624, 0.60999)] (
+                interpolation = "vertex"
+            )
+            uniform token subdivisionScheme = "none"
+            uniform token purpose = "guide"
+            uniform token physics:approximation = "convexHull"
+        }
+        def Mesh "Collision_02" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
+        )
+        {
+            float3[] extent = [(-0.020703, 0.032148, 0.015000), (0.020703, 0.054454, 0.019000)]
+            int[] faceVertexCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+            int[] faceVertexIndices = [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7]
+            point3f[] points = [(0.020703, 0.032148, 0.015000), (0.020703, 0.054454, 0.015000), (-0.020703, 0.054454, 0.015000), (-0.020703, 0.032148, 0.015000), (0.020703, 0.032148, 0.019000), (0.020703, 0.054454, 0.019000), (-0.020703, 0.054454, 0.019000), (-0.020703, 0.032148, 0.019000)]
+            normal3f[] normals = [(0.57735, -0.57735, -0.57735), (0.57735, 0.57735, -0.57735), (-0.57735, 0.57735, -0.57735), (-0.57735, -0.57735, -0.57735), (0.57735, -0.57735, 0.57735), (0.57735, 0.57735, 0.57735), (-0.57735, 0.57735, 0.57735), (-0.57735, -0.57735, 0.57735)] (
+                interpolation = "vertex"
+            )
+            uniform token subdivisionScheme = "none"
+            uniform token purpose = "guide"
+            uniform token physics:approximation = "convexHull"
+        }
+        def Cylinder "CollisionPrim_00" (
             prepend apiSchemas = ["PhysicsCollisionAPI"]
         )
         {
-            double size = 1.0
+            uniform token axis = "Z"
+            double radius = 0.009500
+            double height = 0.003000
             uniform token purpose = "guide"
-            double3 xformOp:translate = (0.000000, 0.043301, 0.009500)
+            double3 xformOp:translate = (0.000000, 0.022301, 0.020500)
             quatf xformOp:orient = (1.000000, 0.000000, 0.000000, 0.000000)
-            float3 xformOp:scale = (0.076000, 0.160000, 0.019000)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
         }
-        def Cylinder "Collision_1" (
+        def Cylinder "CollisionPrim_01" (
+            prepend apiSchemas = ["PhysicsCollisionAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            double radius = 0.009500
+            double height = 0.003000
+            uniform token purpose = "guide"
+            double3 xformOp:translate = (0.000000, 0.064301, 0.020500)
+            quatf xformOp:orient = (1.000000, 0.000000, 0.000000, 0.000000)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        }
+        def Cylinder "CollisionPrim_02" (
             prepend apiSchemas = ["PhysicsCollisionAPI"]
         )
         {
@@ -98,7 +156,7 @@ def Xform "nist_spur_gear_meshing" (
             quatf xformOp:orient = (1.000000, 0.000000, 0.000000, 0.000000)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
         }
-        def Cylinder "Collision_2" (
+        def Cylinder "CollisionPrim_03" (
             prepend apiSchemas = ["PhysicsCollisionAPI"]
         )
         {
@@ -137,7 +195,7 @@ def Xform "nist_spur_gear_meshing" (
             uniform token subdivisionScheme = "none"
             rel material:binding = </nist_spur_gear_meshing/Looks/driver_gear_14t_driver_gear_pla>
         }
-        def Cylinder "Collision_0" (
+        def Cylinder "CollisionPrim_00" (
             prepend apiSchemas = ["PhysicsCollisionAPI"]
         )
         {
@@ -149,7 +207,7 @@ def Xform "nist_spur_gear_meshing" (
             quatf xformOp:orient = (1.000000, 0.000000, 0.000000, 0.000000)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
         }
-        def Cylinder "Collision_1" (
+        def Cylinder "CollisionPrim_01" (
             prepend apiSchemas = ["PhysicsCollisionAPI"]
         )
         {
@@ -188,7 +246,7 @@ def Xform "nist_spur_gear_meshing" (
             uniform token subdivisionScheme = "none"
             rel material:binding = </nist_spur_gear_meshing/Looks/driven_gear_10t_driven_gear_pla>
         }
-        def Cylinder "Collision_0" (
+        def Cylinder "CollisionPrim_00" (
             prepend apiSchemas = ["PhysicsCollisionAPI"]
         )
         {
@@ -241,6 +299,9 @@ def Xform "nist_spur_gear_meshing" (
             uniform token drive:angular:physics:type = "force"
             float drive:angular:physics:damping = 0.015000
             float drive:angular:physics:maxForce = 20.0000
+            custom string hiveboard:mimicJoint = "driver_gear_joint"
+            custom double hiveboard:mimicMultiplier = -1.4000000000
+            custom double hiveboard:mimicOffset = 0.0000000000
         }
     }
 

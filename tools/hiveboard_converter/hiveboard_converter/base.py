@@ -576,6 +576,82 @@ def build_cluster_base(
     return mesh, spec
 
 
+def build_base_convex_colliders_mm(base_spec: BaseSpecification) -> list[trimesh.Trimesh]:
+    """Return exact, non-overhanging convex decomposition pieces for any 1-hex or multi-cell base.
+
+    Every piece is an exact convex watertight prism matching the true hexagonal base
+    geometry with zero corner overhang beyond the 38.15 mm flat-to-flat inradius and
+    zero interference with ``STL/Honeycomb/Honeycomb_Panel.stl``:
+      - ``1-hex``: 1 exact convex hexagonal prism (Z in [0, plug_height_z_mm]).
+      - Multi-cell: 1 exact convex hexagonal prism per cell (Z in [0, height_z_mm])
+        plus 1 convex rectangular bridge slab per adjacent cell pair and 1 convex
+        triangular prism per mutually adjacent 3-cell junction (strictly at
+        Z in [plug_height_z_mm, height_z_mm], clearing the 15 mm honeycomb ribs).
+    """
+    cells = [tuple(int(v) for v in c) for c in base_spec.cells_axial]
+    centers = [np.asarray(xy, dtype=np.float64) for xy in base_spec.cell_centers_mm]
+    orientation: Literal["pointy_x", "pointy_y"] = (
+        "pointy_y" if base_spec.orientation == "pointy_y" else "pointy_x"
+    )
+    plug_x = float(base_spec.plug_span_x_mm)
+    plug_y = float(base_spec.plug_span_y_mm)
+    plug_h = float(base_spec.plug_height_z_mm)
+    total_h = float(base_spec.top_mounting_plane_z_mm)
+    z0 = float(base_spec.bottom_plane_z_mm)
+
+    pieces: list[trimesh.Trimesh] = []
+    for cx, cy in centers:
+        prism = build_parametric_hex_prism(
+            span_x_mm=plug_x,
+            span_y_mm=plug_y,
+            z_min_mm=z0,
+            z_max_mm=total_h,
+            orientation=orientation,
+            center_xy=(float(cx), float(cy)),
+        )
+        pieces.append(prism)
+
+    if len(cells) > 1 and total_h > plug_h + 1e-6:
+        edge_len = 0.5 * (plug_x if orientation == "pointy_x" else plug_y)
+        bridge_width = edge_len * 0.94
+        cell_to_center = dict(zip(cells, centers))
+        adj_pairs: set[tuple[tuple[int, int], tuple[int, int]]] = set()
+        for c1 in cells:
+            for dq, dr in AXIAL_NEIGHBOR_OFFSETS:
+                c2 = (c1[0] + dq, c1[1] + dr)
+                if c2 in cell_to_center and c1 < c2:
+                    adj_pairs.add((c1, c2))
+                    pieces.append(
+                        _build_oriented_slab_mm(
+                            cell_to_center[c1],
+                            cell_to_center[c2],
+                            width_mm=bridge_width,
+                            z_min_mm=plug_h,
+                            z_max_mm=total_h,
+                        )
+                    )
+
+        for i in range(len(cells)):
+            for j in range(i + 1, len(cells)):
+                if (min(cells[i], cells[j]), max(cells[i], cells[j])) not in adj_pairs:
+                    continue
+                for k in range(j + 1, len(cells)):
+                    p_ik = (min(cells[i], cells[k]), max(cells[i], cells[k]))
+                    p_jk = (min(cells[j], cells[k]), max(cells[j], cells[k]))
+                    if p_ik in adj_pairs and p_jk in adj_pairs:
+                        pieces.append(
+                            _build_tri_junction_slab_mm(
+                                cell_to_center[cells[i]],
+                                cell_to_center[cells[j]],
+                                cell_to_center[cells[k]],
+                                z_min_mm=plug_h,
+                                z_max_mm=total_h,
+                            )
+                        )
+
+    return pieces
+
+
 def load_hiveboard_base(
     base_path: Path = DEFAULT_BASE_PATH,
     tolerance: SocketTolerance | None = None,

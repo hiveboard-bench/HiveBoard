@@ -3,6 +3,8 @@
   "asset_name": "nist_threaded_fastener",
   "articulated": true,
   "dof_count": 2,
+  "constrained_joint_count": 2,
+  "floating_body_count": 0,
   "hiveboard_base": {
     "source_file": "Base.stl",
     "sha256": "b66331a6df6c97566682f92300cc66223f490d1959dedb6fc010e06a31a4024c",
@@ -106,7 +108,7 @@
   "joints": [
     {
       "name": "RevoluteJoint",
-      "type": "continuous",
+      "type": "revolute",
       "parent": "fastener_base",
       "child": "rot_pivot",
       "axis": [
@@ -119,10 +121,10 @@
         0.0,
         0.0202
       ],
-      "lower": null,
-      "upper": null,
+      "lower": 0.0,
+      "upper": 69.11503837897544,
       "damping": 0.01,
-      "friction": 0.008,
+      "friction": 0.015,
       "mimic_joint": null,
       "mimic_multiplier": null
     },
@@ -145,8 +147,8 @@
       "upper": 0.022,
       "damping": 0.05,
       "friction": 0.03,
-      "mimic_joint": null,
-      "mimic_multiplier": null
+      "mimic_joint": "RevoluteJoint",
+      "mimic_multiplier": 0.0003183098861837907
     }
   ],
   "printable_parts": {
@@ -179,9 +181,10 @@
     "benchmark_inspiration": "NIST Assembly Task Board #1 \u2014 Threaded Fastener (M16x2.0)",
     "thread_nominal_diameter_mm": 16.0,
     "thread_pitch_mm": 2.0,
+    "screw_lead_m_per_rad": 0.0003183098861837907,
     "nut_flat_to_flat_mm": 24.0,
-    "kinematic_convention": "Continuous RevoluteJoint -> PrismaticJoint (matches HiveBoard M8/M30 PR #11)",
-    "task_goal": "Thread the M16 hex nut down the stud until seated flush against the flange (PrismaticJoint = 0.0 m).",
+    "kinematic_convention": "Helically coupled RevoluteJoint -> PrismaticJoint (mimic 2.0 mm / 2*pi rad, self-locking against axial pull)",
+    "task_goal": "Thread the M16 hex nut along the stud by rotating it (0.50 mm per 90 deg, 2.00 mm per revolution).",
     "recommended_infill": "25% PLA (stud vertical, nut flat)"
   },
   "files": {

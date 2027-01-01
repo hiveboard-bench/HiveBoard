@@ -178,11 +178,11 @@
       "footprint": "1-hex",
       "cell_count": 1,
       "articulated": true,
-      "dof_count": 3,
+      "dof_count": 18,
       "joint_types": [
-        "prismatic",
-        "prismatic",
-        "prismatic"
+        "floating",
+        "floating",
+        "floating"
       ],
       "total_mass_kg": 0.1109,
       "printable_part_count": 4,
@@ -202,7 +202,7 @@
       "articulated": true,
       "dof_count": 2,
       "joint_types": [
-        "continuous",
+        "revolute",
         "prismatic"
       ],
       "total_mass_kg": 0.057,

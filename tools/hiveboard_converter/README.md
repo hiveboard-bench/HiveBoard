@@ -14,11 +14,12 @@ Automated CAD-to-Simulation pipeline that mounts arbitrary 3D manipulation meshe
    - Closed-form tetrahedral volume integration (Tonon / Mirtich method) in SI units (`kg`, `m`, `kg·m²`) using standard PLA density (`1.24 g/cm³ = 1240 kg/m³`) × effective infill factor (`0.30` default, matching HiveBoard's 20% core + 4-wall / 5-top-bottom print profile → `28.1 g` per single-cell base).
    - Optional two-material Parallel-Axis Theorem (Steiner) composition (`--object-mass-kg` or `--object-density-kg-m3`) combining the PLA mounting base with real-world benchmark object masses (e.g., YCB objects).
    - Principal-axis eigen-decomposition emitting exact `physics:diagonalInertia` and `physics:principalAxes` quaternions for OpenUSD.
-4. **Synchronized Multi-Simulator Export**
+4. **Synchronized Multi-Simulator Export & Cavity-Preserving Multi-Piece Colliders**
+   - **Exact Hexagonal Base & Cavity-Guided Convex Decomposition (`--collision-mode convex_decomposition`, default)**: Preserves open interiors on concave assets (cups, mugs, bowls, hollow nuts, multi-well peg blocks) and exact hexagonal socket profiles (`38.15 mm` center-to-flat, zero honeycomb panel overlap) using dependency-free `manifold3d` convex decomposition into multi-mesh convex hulls (`meshes/{link}_col_XX.stl`) plus exact primitive colliders.
    - **Printable `.stl`** (millimeters, Z-up, 100% watertight 2-manifold).
-   - **URDF (`.urdf`)**: SI meters, relative `meshes/` paths, exact tetrahedral inertia, non-blocking primitive/socket-preserving colliders, `hiveboard_socket_origin` & `hiveboard_mount_plane` frames, articulated `revolute`/`continuous`/`prismatic` joints with limits, damping, friction, `<mimic>`, and optional `--board-normal +x` upright board alignment.
-   - **OpenUSD / Isaac Lab (`.usda`)**: `#usda 1.0`, `upAxis = "Z"`, `metersPerUnit = 1.0`, `UsdPhysics.ArticulationRootAPI`, `RigidBodyAPI`, `MassAPI`, `CollisionAPI`, `MeshCollisionAPI`, `PhysicsRevoluteJoint` / `PrismaticJoint` / `FixedJoint`, and `UsdPreviewSurface` materials.
-   - **MuJoCo MJCF (`.xml`)**: Standalone MJCF validated directly by `mujoco` forward rollouts, including `<equality><joint>` coupling for meshing gears.
+   - **URDF (`.urdf`)**: SI meters, relative `meshes/` paths, exact tetrahedral inertia, multi-piece convex/primitive colliders, `hiveboard_socket_origin` & `hiveboard_mount_plane` frames, articulated `revolute`/`continuous`/`prismatic`/`floating` joints with limits, damping, friction, `<mimic>` (gears and helical screw threads), and optional `--board-normal +x` upright board alignment.
+   - **OpenUSD / Isaac Lab (`.usda`)**: `#usda 1.0`, `upAxis = "Z"`, `metersPerUnit = 1.0`, `UsdPhysics.ArticulationRootAPI`, `RigidBodyAPI`, `MassAPI`, `CollisionAPI`, `MeshCollisionAPI` (`convexHull` per convex piece), `PhysicsRevoluteJoint` / `PrismaticJoint` / `FixedJoint`, unconstrained free-body rigid bodies for `floating` parts, and `UsdPreviewSurface` materials.
+   - **MuJoCo MJCF (`.xml`)**: Standalone MJCF validated directly by `mujoco` physics probes, including rigid-PLA contact/limit defaults, direct `<worldbody>` `<freejoint>` bodies for free-body pegs, and stiffness-calibrated `<equality><joint>` coupling for meshing gears and M16×2.0 helical threads.
 
 ## Installation
 

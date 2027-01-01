@@ -3,9 +3,9 @@
   <!-- HiveBoard v1.0 URDF | Units: SI (m, kg, kg*m^2) | Footprint: 2-hex (2 cell(s)) | Socket clearance X/Y per side: 0.1765/0.1530 mm | Board normal: +z -->
   <link name="connector_base">
     <inertial>
-      <origin xyz="-0.00000000 0.03784670 0.01322493" rpy="0 0 0"/>
+      <origin xyz="-0.00000000 0.03783540 0.01322493" rpy="0 0 0"/>
       <mass value="0.08653834"/>
-      <inertia ixx="2.0104839737e-04" ixy="3.3808685855e-14" ixz="-1.5097080155e-21" iyy="4.2252079343e-05" iyz="1.0532416472e-05" izz="2.2481084472e-04"/>
+      <inertia ixx="2.0111652461e-04" ixy="3.3808689778e-14" ixz="-2.5001534014e-22" iyy="4.2252079336e-05" iyz="1.0559571779e-05" izz="2.2487897197e-04"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -16,36 +16,72 @@
         <color rgba="0.2800 0.3600 0.4600 1.0"/>
       </material>
     </visual>
-    <collision>
-      <origin xyz="0.000000 0.043301 0.009500" rpy="0.000000 0.000000 0.000000"/>
+    <collision name="connector_base_col_00">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
-        <box size="0.076000 0.160000 0.019000"/>
+        <mesh filename="meshes/connector_base_col_00.stl" scale="1 1 1"/>
       </geometry>
     </collision>
-    <collision>
-      <origin xyz="0.000000 -0.015000 0.033500" rpy="0.000000 0.000000 0.000000"/>
+    <collision name="connector_base_col_01">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
-        <box size="0.048000 0.008000 0.030000"/>
+        <mesh filename="meshes/connector_base_col_01.stl" scale="1 1 1"/>
       </geometry>
     </collision>
-    <collision>
+    <collision name="connector_base_col_02">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/connector_base_col_02.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="connector_base_col_prim_00">
+      <origin xyz="0.000000 -0.014000 0.033500" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <box size="0.048000 0.010000 0.030000"/>
+      </geometry>
+    </collision>
+    <collision name="connector_base_col_prim_01">
+      <origin xyz="-0.020500 0.003000 0.033500" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <box size="0.007000 0.024000 0.030000"/>
+      </geometry>
+    </collision>
+    <collision name="connector_base_col_prim_02">
+      <origin xyz="0.020500 0.003000 0.033500" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <box size="0.007000 0.024000 0.030000"/>
+      </geometry>
+    </collision>
+    <collision name="connector_base_col_prim_03">
+      <origin xyz="0.000000 0.003000 0.046750" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <box size="0.034000 0.024000 0.003500"/>
+      </geometry>
+    </collision>
+    <collision name="connector_base_col_prim_04">
       <origin xyz="-0.020500 0.058000 0.022250" rpy="0.000000 0.000000 0.000000"/>
       <geometry>
         <box size="0.006000 0.088000 0.007000"/>
       </geometry>
     </collision>
-    <collision>
+    <collision name="connector_base_col_prim_05">
       <origin xyz="0.020500 0.058000 0.022250" rpy="0.000000 0.000000 0.000000"/>
       <geometry>
         <box size="0.006000 0.088000 0.007000"/>
       </geometry>
     </collision>
+    <collision name="connector_base_col_prim_06">
+      <origin xyz="0.000000 0.102000 0.022250" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <box size="0.047000 0.006000 0.007000"/>
+      </geometry>
+    </collision>
   </link>
   <link name="connector_plug">
     <inertial>
-      <origin xyz="-0.00000000 0.01334920 0.01184464" rpy="0 0 0"/>
+      <origin xyz="-0.00000000 0.01290628 0.01239969" rpy="0 0 0"/>
       <mass value="0.03500000"/>
-      <inertia ixx="9.9714684325e-06" ixy="-1.5138591277e-22" ixz="2.0378872873e-23" iyy="4.7847482720e-06" iyz="-1.0153810468e-06" izz="1.1098581399e-05"/>
+      <inertia ixx="9.9636007473e-06" ixy="2.5646768740e-22" ixz="4.7390768323e-23" iyy="4.9266745668e-06" iyz="-7.7857991747e-07" izz="1.0891970591e-05"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -56,18 +92,36 @@
         <color rgba="0.2000 0.5600 0.7800 1.0"/>
       </material>
     </visual>
-    <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
+    <collision name="connector_plug_col_prim_00">
+      <origin xyz="0.000000 -0.007000 0.009500" rpy="0.000000 0.000000 0.000000"/>
       <geometry>
-        <mesh filename="meshes/connector_plug_collision.stl" scale="1 1 1"/>
+        <box size="0.031000 0.018000 0.018000"/>
+      </geometry>
+    </collision>
+    <collision name="connector_plug_col_prim_01">
+      <origin xyz="0.000000 0.014000 0.011000" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <box size="0.034000 0.026000 0.022000"/>
+      </geometry>
+    </collision>
+    <collision name="connector_plug_col_prim_02">
+      <origin xyz="0.000000 0.003000 0.024750" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <box size="0.028000 0.010000 0.006500"/>
+      </geometry>
+    </collision>
+    <collision name="connector_plug_col_prim_03">
+      <origin xyz="0.000000 0.031000 0.015000" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <box size="0.028000 0.014000 0.030000"/>
       </geometry>
     </collision>
   </link>
   <link name="latch_bail">
     <inertial>
-      <origin xyz="-0.00000000 0.01732807 0.01020293" rpy="0 0 0"/>
+      <origin xyz="-0.00000000 0.02649307 0.00561330" rpy="0 0 0"/>
       <mass value="0.02000000"/>
-      <inertia ixx="1.7429670060e-06" ixy="2.0035466147e-22" ixz="9.1070300670e-23" iyy="1.1299685585e-05" iyz="-5.4658279622e-07" izz="1.1066592206e-05"/>
+      <inertia ixx="2.7099322469e-06" ixy="9.9535595465e-23" ixz="3.3178531822e-23" iyy="1.1429360752e-05" iyz="-6.7437458197e-07" izz="1.3072476257e-05"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -78,20 +132,32 @@
         <color rgba="0.8800 0.3400 0.2200 1.0"/>
       </material>
     </visual>
-    <collision>
-      <origin xyz="-0.029000 0.010000 0.000000" rpy="0.000000 0.000000 0.000000"/>
+    <collision name="latch_bail_col_prim_00">
+      <origin xyz="-0.029000 0.017500 0.000000" rpy="0.000000 0.000000 0.000000"/>
       <geometry>
-        <box size="0.005000 0.024000 0.008000"/>
+        <box size="0.005000 0.039000 0.008000"/>
       </geometry>
     </collision>
-    <collision>
-      <origin xyz="0.029000 0.010000 0.000000" rpy="0.000000 0.000000 0.000000"/>
+    <collision name="latch_bail_col_prim_01">
+      <origin xyz="0.029000 0.017500 0.000000" rpy="0.000000 0.000000 0.000000"/>
       <geometry>
-        <box size="0.005000 0.024000 0.008000"/>
+        <box size="0.005000 0.039000 0.008000"/>
       </geometry>
     </collision>
-    <collision>
-      <origin xyz="0.000000 0.020000 0.015000" rpy="0.000000 0.000000 0.000000"/>
+    <collision name="latch_bail_col_prim_02">
+      <origin xyz="-0.029000 0.032500 0.006750" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <box size="0.005000 0.009000 0.013500"/>
+      </geometry>
+    </collision>
+    <collision name="latch_bail_col_prim_03">
+      <origin xyz="0.029000 0.032500 0.006750" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <box size="0.005000 0.009000 0.013500"/>
+      </geometry>
+    </collision>
+    <collision name="latch_bail_col_prim_04">
+      <origin xyz="0.000000 0.032500 0.009500" rpy="0.000000 0.000000 0.000000"/>
       <geometry>
         <box size="0.063000 0.009000 0.008000"/>
       </geometry>
@@ -106,7 +172,7 @@
     <dynamics damping="0.100000" friction="0.080000"/>
   </joint>
   <joint name="latch_lever_joint" type="revolute">
-    <origin xyz="0.00000000 0.00600000 0.04100000" rpy="0.00000000 0.00000000 0.00000000"/>
+    <origin xyz="0.00000000 0.00000000 0.04100000" rpy="0.00000000 0.00000000 0.00000000"/>
     <parent link="connector_base"/>
     <child link="latch_bail"/>
     <axis xyz="1.000000 0.000000 0.000000"/>
