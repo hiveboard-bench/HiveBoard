@@ -1,0 +1,259 @@
+{
+  "schema_version": "hiveboard-curated-suite-v1.0",
+  "total_assets": 11,
+  "ycb_count": 6,
+  "nist_articulated_count": 5,
+  "socket_tolerance_mm": {
+    "flat_to_flat_per_side": 0.153,
+    "point_to_point_per_side": 0.1765,
+    "orientation": "pointy_x"
+  },
+  "regeneration_command": "hiveboard-convert generate-suite -o Assets --subset all",
+  "ycb_assets": [
+    {
+      "asset_name": "005_tomato_soup_can",
+      "subset": "YCB",
+      "path": "YCB/005_tomato_soup_can",
+      "footprint": "1-hex",
+      "cell_count": 1,
+      "articulated": false,
+      "dof_count": 0,
+      "mass_kg": 0.3771,
+      "base_pla_mass_kg": 0.0281,
+      "watertight": true,
+      "extents_mm": [
+        88.1,
+        76.3,
+        115.75
+      ],
+      "formats": [
+        "stl",
+        "urdf",
+        "usda",
+        "mjcf"
+      ]
+    },
+    {
+      "asset_name": "025_mug",
+      "subset": "YCB",
+      "path": "YCB/025_mug",
+      "footprint": "1-hex",
+      "cell_count": 1,
+      "articulated": false,
+      "dof_count": 0,
+      "mass_kg": 0.1461,
+      "base_pla_mass_kg": 0.0281,
+      "watertight": true,
+      "extents_mm": [
+        88.1,
+        76.3,
+        86.75
+      ],
+      "formats": [
+        "stl",
+        "urdf",
+        "usda",
+        "mjcf"
+      ]
+    },
+    {
+      "asset_name": "006_mustard_bottle",
+      "subset": "YCB",
+      "path": "YCB/006_mustard_bottle",
+      "footprint": "1-hex",
+      "cell_count": 1,
+      "articulated": false,
+      "dof_count": 0,
+      "mass_kg": 0.2381,
+      "base_pla_mass_kg": 0.0281,
+      "watertight": true,
+      "extents_mm": [
+        88.1,
+        76.3,
+        152.75
+      ],
+      "formats": [
+        "stl",
+        "urdf",
+        "usda",
+        "mjcf"
+      ]
+    },
+    {
+      "asset_name": "004_sugar_box",
+      "subset": "YCB",
+      "path": "YCB/004_sugar_box",
+      "footprint": "2-hex",
+      "cell_count": 2,
+      "articulated": false,
+      "dof_count": 0,
+      "mass_kg": 0.5859,
+      "base_pla_mass_kg": 0.0719,
+      "watertight": true,
+      "extents_mm": [
+        88.1,
+        162.9,
+        193.75
+      ],
+      "formats": [
+        "stl",
+        "urdf",
+        "usda",
+        "mjcf"
+      ]
+    },
+    {
+      "asset_name": "035_power_drill",
+      "subset": "YCB",
+      "path": "YCB/035_power_drill",
+      "footprint": "2-hex",
+      "cell_count": 2,
+      "articulated": false,
+      "dof_count": 0,
+      "mass_kg": 0.5966,
+      "base_pla_mass_kg": 0.0766,
+      "watertight": true,
+      "extents_mm": [
+        88.1,
+        162.9,
+        155.25
+      ],
+      "formats": [
+        "stl",
+        "urdf",
+        "usda",
+        "mjcf"
+      ]
+    },
+    {
+      "asset_name": "024_bowl",
+      "subset": "YCB",
+      "path": "YCB/024_bowl",
+      "footprint": "3-hex-triangle",
+      "cell_count": 3,
+      "articulated": false,
+      "dof_count": 0,
+      "mass_kg": 0.2559,
+      "base_pla_mass_kg": 0.1089,
+      "watertight": true,
+      "extents_mm": [
+        170.05,
+        162.9,
+        70.75
+      ],
+      "formats": [
+        "stl",
+        "urdf",
+        "usda",
+        "mjcf"
+      ]
+    }
+  ],
+  "nist_articulated_assets": [
+    {
+      "asset_name": "nist_spur_gear_meshing",
+      "subset": "NIST_Articulated",
+      "path": "NIST_Articulated/nist_spur_gear_meshing",
+      "footprint": "2-hex",
+      "cell_count": 2,
+      "articulated": true,
+      "dof_count": 2,
+      "joint_types": [
+        "continuous",
+        "continuous"
+      ],
+      "total_mass_kg": 0.119,
+      "printable_part_count": 3,
+      "formats": [
+        "stl",
+        "urdf",
+        "usda",
+        "mjcf"
+      ]
+    },
+    {
+      "asset_name": "nist_multi_peg_insertion",
+      "subset": "NIST_Articulated",
+      "path": "NIST_Articulated/nist_multi_peg_insertion",
+      "footprint": "1-hex",
+      "cell_count": 1,
+      "articulated": true,
+      "dof_count": 18,
+      "joint_types": [
+        "floating",
+        "floating",
+        "floating"
+      ],
+      "total_mass_kg": 0.1109,
+      "printable_part_count": 4,
+      "formats": [
+        "stl",
+        "urdf",
+        "usda",
+        "mjcf"
+      ]
+    },
+    {
+      "asset_name": "nist_threaded_fastener",
+      "subset": "NIST_Articulated",
+      "path": "NIST_Articulated/nist_threaded_fastener",
+      "footprint": "1-hex",
+      "cell_count": 1,
+      "articulated": true,
+      "dof_count": 2,
+      "joint_types": [
+        "revolute",
+        "prismatic"
+      ],
+      "total_mass_kg": 0.057,
+      "printable_part_count": 2,
+      "formats": [
+        "stl",
+        "urdf",
+        "usda",
+        "mjcf"
+      ]
+    },
+    {
+      "asset_name": "nist_sliding_connector_latch",
+      "subset": "NIST_Articulated",
+      "path": "NIST_Articulated/nist_sliding_connector_latch",
+      "footprint": "2-hex",
+      "cell_count": 2,
+      "articulated": true,
+      "dof_count": 2,
+      "joint_types": [
+        "prismatic",
+        "revolute"
+      ],
+      "total_mass_kg": 0.1415,
+      "printable_part_count": 3,
+      "formats": [
+        "stl",
+        "urdf",
+        "usda",
+        "mjcf"
+      ]
+    },
+    {
+      "asset_name": "nist_rotary_valve_dial",
+      "subset": "NIST_Articulated",
+      "path": "NIST_Articulated/nist_rotary_valve_dial",
+      "footprint": "1-hex",
+      "cell_count": 1,
+      "articulated": true,
+      "dof_count": 1,
+      "joint_types": [
+        "revolute"
+      ],
+      "total_mass_kg": 0.0621,
+      "printable_part_count": 2,
+      "formats": [
+        "stl",
+        "urdf",
+        "usda",
+        "mjcf"
+      ]
+    }
+  ]
+}

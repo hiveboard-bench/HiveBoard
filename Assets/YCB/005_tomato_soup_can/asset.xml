@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mujoco model="hb_005_tomato_soup_can">
+  <compiler angle="radian" meshdir="meshes" autolimits="true" eulerseq="xyz"/>
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
+  <default>
+    <geom solref="0.004 1" solimp="0.95 0.99 0.001"/>
+    <joint solreflimit="0.004 1" solimplimit="0.95 0.99 0.001"/>
+  </default>
+  <asset>
+    <mesh name="hb_005_tomato_soup_can_link_vis_mesh" file="hb_005_tomato_soup_can_link_visual.obj" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_00" file="hb_005_tomato_soup_can_link_col_00.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_01" file="hb_005_tomato_soup_can_link_col_01.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_02" file="hb_005_tomato_soup_can_link_col_02.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_03" file="hb_005_tomato_soup_can_link_col_03.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_04" file="hb_005_tomato_soup_can_link_col_04.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_05" file="hb_005_tomato_soup_can_link_col_05.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_06" file="hb_005_tomato_soup_can_link_col_06.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_07" file="hb_005_tomato_soup_can_link_col_07.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_08" file="hb_005_tomato_soup_can_link_col_08.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_09" file="hb_005_tomato_soup_can_link_col_09.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_10" file="hb_005_tomato_soup_can_link_col_10.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_11" file="hb_005_tomato_soup_can_link_col_11.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_12" file="hb_005_tomato_soup_can_link_col_12.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_13" file="hb_005_tomato_soup_can_link_col_13.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_14" file="hb_005_tomato_soup_can_link_col_14.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_15" file="hb_005_tomato_soup_can_link_col_15.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_16" file="hb_005_tomato_soup_can_link_col_16.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_17" file="hb_005_tomato_soup_can_link_col_17.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_18" file="hb_005_tomato_soup_can_link_col_18.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_19" file="hb_005_tomato_soup_can_link_col_19.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_20" file="hb_005_tomato_soup_can_link_col_20.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_21" file="hb_005_tomato_soup_can_link_col_21.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_22" file="hb_005_tomato_soup_can_link_col_22.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_23" file="hb_005_tomato_soup_can_link_col_23.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_24" file="hb_005_tomato_soup_can_link_col_24.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_25" file="hb_005_tomato_soup_can_link_col_25.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_26" file="hb_005_tomato_soup_can_link_col_26.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_27" file="hb_005_tomato_soup_can_link_col_27.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_28" file="hb_005_tomato_soup_can_link_col_28.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_29" file="hb_005_tomato_soup_can_link_col_29.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_30" file="hb_005_tomato_soup_can_link_col_30.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_31" file="hb_005_tomato_soup_can_link_col_31.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_32" file="hb_005_tomato_soup_can_link_col_32.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_33" file="hb_005_tomato_soup_can_link_col_33.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_34" file="hb_005_tomato_soup_can_link_col_34.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_35" file="hb_005_tomato_soup_can_link_col_35.stl" scale="1 1 1"/>
+    <mesh name="hb_005_tomato_soup_can_link_col_mesh_36" file="hb_005_tomato_soup_can_link_col_36.stl" scale="1 1 1"/>
+    <material name="hb_005_tomato_soup_can_link_hiveboard_pla" rgba="0.7600 0.2200 0.2000 1.0" specular="0.25" shininess="0.3"/>
+  </asset>
+  <worldbody>
+    <body name="hb_005_tomato_soup_can_link">
+      <freejoint name="hb_005_tomato_soup_can_link_freejoint"/>
+      <inertial pos="0.00000000 0.00000000 0.06025003" mass="0.37713042" fullinertia="4.7936401303e-04 4.7936410038e-04 2.1037010979e-04 3.0246651218e-21 5.0492489753e-21 -1.5192358473e-20"/>
+      <geom name="hb_005_tomato_soup_can_link_visual" type="mesh" mesh="hb_005_tomato_soup_can_link_vis_mesh" material="hb_005_tomato_soup_can_link_hiveboard_pla" contype="0" conaffinity="0" group="1"/>
+      <geom name="hb_005_tomato_soup_can_link_col_00" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_00" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_01" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_01" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_02" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_02" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_03" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_03" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_04" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_04" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_05" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_05" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_06" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_06" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_07" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_07" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_08" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_08" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_09" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_09" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_10" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_10" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_11" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_11" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_12" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_12" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_13" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_13" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_14" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_14" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_15" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_15" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_16" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_16" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_17" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_17" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_18" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_18" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_19" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_19" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_20" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_20" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_21" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_21" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_22" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_22" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_23" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_23" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_24" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_24" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_25" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_25" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_26" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_26" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_27" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_27" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_28" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_28" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_29" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_29" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_30" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_30" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_31" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_31" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_32" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_32" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_33" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_33" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_34" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_34" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_35" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_35" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="hb_005_tomato_soup_can_link_col_36" type="mesh" mesh="hb_005_tomato_soup_can_link_col_mesh_36" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <site name="hiveboard_socket_origin" pos="0 0 0" size="0.003"/>
+      <site name="hiveboard_mount_plane" pos="0.000000 0.000000 0.015000" size="0.003"/>
+    </body>
+  </worldbody>
+</mujoco>

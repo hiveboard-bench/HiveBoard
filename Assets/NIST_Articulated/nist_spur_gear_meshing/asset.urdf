@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot name="nist_spur_gear_meshing">
+  <!-- HiveBoard v1.0 URDF | Units: SI (m, kg, kg*m^2) | Footprint: 2-hex (2 cell(s)) | Socket clearance X/Y per side: 0.1765/0.1530 mm | Board normal: +z -->
+  <link name="gear_base">
+    <inertial>
+      <origin xyz="0.00000000 0.04330127 0.01011395" rpy="0 0 0"/>
+      <mass value="0.07402777"/>
+      <inertia ixx="1.6643738535e-04" ixy="4.6925956150e-21" ixz="-3.2694313711e-22" iyy="3.1964322561e-05" iyz="3.1670207568e-14" izz="1.9232349311e-04"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/gear_base_visual.obj" scale="1 1 1"/>
+      </geometry>
+      <material name="gear_base_base_pla">
+        <color rgba="0.3200 0.4000 0.5000 1.0"/>
+      </material>
+    </visual>
+    <collision name="gear_base_col_00">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/gear_base_col_00.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="gear_base_col_01">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/gear_base_col_01.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="gear_base_col_02">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/gear_base_col_02.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="gear_base_col_prim_00">
+      <origin xyz="0.000000 0.022301 0.020500" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <cylinder radius="0.009500" length="0.003000"/>
+      </geometry>
+    </collision>
+    <collision name="gear_base_col_prim_01">
+      <origin xyz="0.000000 0.064301 0.020500" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <cylinder radius="0.009500" length="0.003000"/>
+      </geometry>
+    </collision>
+    <collision name="gear_base_col_prim_02">
+      <origin xyz="0.000000 0.022301 0.032000" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <cylinder radius="0.005700" length="0.020000"/>
+      </geometry>
+    </collision>
+    <collision name="gear_base_col_prim_03">
+      <origin xyz="0.000000 0.064301 0.032000" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <cylinder radius="0.005700" length="0.020000"/>
+      </geometry>
+    </collision>
+  </link>
+  <link name="driver_gear_14t">
+    <inertial>
+      <origin xyz="0.00091012 0.00000000 0.00712739" rpy="0 0 0"/>
+      <mass value="0.02500000"/>
+      <inertia ixx="4.4885472246e-06" ixy="-1.6044507549e-22" ixz="-3.2702119616e-07" iyy="4.8134584969e-06" iyz="6.2612712385e-23" izz="7.9320335359e-06"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/driver_gear_14t_visual.obj" scale="1 1 1"/>
+      </geometry>
+      <material name="driver_gear_14t_driver_gear_pla">
+        <color rgba="0.8600 0.4200 0.1800 1.0"/>
+      </material>
+    </visual>
+    <collision name="driver_gear_14t_col_prim_00">
+      <origin xyz="0.000000 0.000000 0.006000" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <cylinder radius="0.024000" length="0.012000"/>
+      </geometry>
+    </collision>
+    <collision name="driver_gear_14t_col_prim_01">
+      <origin xyz="0.015200 0.000000 0.021000" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <cylinder radius="0.004800" length="0.020000"/>
+      </geometry>
+    </collision>
+  </link>
+  <link name="driven_gear_10t">
+    <inertial>
+      <origin xyz="0.00006086 0.00000000 0.00648514" rpy="0 0 0"/>
+      <mass value="0.02000000"/>
+      <inertia ixx="2.0896465144e-06" ixy="-7.2852829851e-19" ixz="-9.9986556297e-09" iyy="2.1017521675e-06" iyz="1.0381211997e-19" izz="3.6008067226e-06"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/driven_gear_10t_visual.obj" scale="1 1 1"/>
+      </geometry>
+      <material name="driven_gear_10t_driven_gear_pla">
+        <color rgba="0.1800 0.6200 0.5800 1.0"/>
+      </material>
+    </visual>
+    <collision name="driven_gear_10t_col_prim_00">
+      <origin xyz="0.000000 0.000000 0.006000" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <cylinder radius="0.017000" length="0.012000"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="driver_gear_joint" type="continuous">
+    <origin xyz="0.00000000 0.02230127 0.02230000" rpy="0.00000000 0.00000000 0.00000000"/>
+    <parent link="gear_base"/>
+    <child link="driver_gear_14t"/>
+    <axis xyz="0.000000 0.000000 1.000000"/>
+    <limit effort="20.0000" velocity="6.0000"/>
+    <dynamics damping="0.015000" friction="0.010000"/>
+  </joint>
+  <joint name="driven_gear_joint" type="continuous">
+    <origin xyz="0.00000000 0.06430127 0.02230000" rpy="0.00000000 0.00000000 0.00000000"/>
+    <parent link="gear_base"/>
+    <child link="driven_gear_10t"/>
+    <axis xyz="0.000000 0.000000 1.000000"/>
+    <limit effort="20.0000" velocity="8.4000"/>
+    <dynamics damping="0.015000" friction="0.010000"/>
+    <mimic joint="driver_gear_joint" multiplier="-1.4000000000" offset="0.0000000000"/>
+  </joint>
+  <link name="hiveboard_socket_origin"/>
+  <joint name="hiveboard_socket_origin_joint" type="fixed">
+    <parent link="gear_base"/>
+    <child link="hiveboard_socket_origin"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+  <link name="hiveboard_mount_plane"/>
+  <joint name="hiveboard_mount_plane_joint" type="fixed">
+    <parent link="gear_base"/>
+    <child link="hiveboard_mount_plane"/>
+    <origin xyz="0.000000 0.043301 0.019000" rpy="0 0 0"/>
+  </joint>
+</robot>

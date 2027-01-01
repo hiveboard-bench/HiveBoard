@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot name="hb_004_sugar_box">
+  <!-- HiveBoard v1.0 URDF | Units: SI (m, kg, kg*m^2) | Footprint: 2-hex (2 cell(s)) | Socket clearance X/Y per side: 0.1765/0.1530 mm | Board normal: +z -->
+  <link name="hb_004_sugar_box_link">
+    <inertial>
+      <origin xyz="0.00000000 0.04330127 0.09438543" rpy="0 0 0"/>
+      <mass value="0.58589871"/>
+      <inertia ixx="2.4052240673e-03" ixy="-3.5021163981e-20" ixz="-1.5519493388e-20" iyy="1.9942681817e-03" iyz="-4.0125695986e-12" izz="5.9245267215e-04"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/hb_004_sugar_box_link_visual.obj" scale="1 1 1"/>
+      </geometry>
+      <material name="hb_004_sugar_box_link_hiveboard_pla">
+        <color rgba="0.8400 0.6000 0.2400 1.0"/>
+      </material>
+    </visual>
+    <collision name="hb_004_sugar_box_link_col_00">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/hb_004_sugar_box_link_col_00.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="hb_004_sugar_box_link_col_01">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/hb_004_sugar_box_link_col_01.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="hb_004_sugar_box_link_col_02">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/hb_004_sugar_box_link_col_02.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="hb_004_sugar_box_link_col_03">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/hb_004_sugar_box_link_col_03.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+  </link>
+  <link name="hiveboard_socket_origin"/>
+  <joint name="hiveboard_socket_origin_joint" type="fixed">
+    <parent link="hb_004_sugar_box_link"/>
+    <child link="hiveboard_socket_origin"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+  <link name="hiveboard_mount_plane"/>
+  <joint name="hiveboard_mount_plane_joint" type="fixed">
+    <parent link="hb_004_sugar_box_link"/>
+    <child link="hiveboard_mount_plane"/>
+    <origin xyz="0.000000 0.043301 0.019000" rpy="0 0 0"/>
+  </joint>
+</robot>

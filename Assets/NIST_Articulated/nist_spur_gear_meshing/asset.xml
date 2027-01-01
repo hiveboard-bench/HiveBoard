@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mujoco model="nist_spur_gear_meshing">
+  <compiler angle="radian" meshdir="meshes" autolimits="true" eulerseq="xyz"/>
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
+  <default>
+    <geom solref="0.004 1" solimp="0.95 0.99 0.001"/>
+    <joint solreflimit="0.004 1" solimplimit="0.95 0.99 0.001"/>
+  </default>
+  <asset>
+    <mesh name="gear_base_vis_mesh" file="gear_base_visual.obj" scale="1 1 1"/>
+    <mesh name="gear_base_col_mesh_00" file="gear_base_col_00.stl" scale="1 1 1"/>
+    <mesh name="gear_base_col_mesh_01" file="gear_base_col_01.stl" scale="1 1 1"/>
+    <mesh name="gear_base_col_mesh_02" file="gear_base_col_02.stl" scale="1 1 1"/>
+    <material name="gear_base_base_pla" rgba="0.3200 0.4000 0.5000 1.0" specular="0.25" shininess="0.3"/>
+    <mesh name="driver_gear_14t_vis_mesh" file="driver_gear_14t_visual.obj" scale="1 1 1"/>
+    <material name="driver_gear_14t_driver_gear_pla" rgba="0.8600 0.4200 0.1800 1.0" specular="0.25" shininess="0.3"/>
+    <mesh name="driven_gear_10t_vis_mesh" file="driven_gear_10t_visual.obj" scale="1 1 1"/>
+    <material name="driven_gear_10t_driven_gear_pla" rgba="0.1800 0.6200 0.5800 1.0" specular="0.25" shininess="0.3"/>
+  </asset>
+  <worldbody>
+    <body name="gear_base">
+      <inertial pos="0.00000000 0.04330127 0.01011395" mass="0.07402777" fullinertia="1.6643738535e-04 3.1964322561e-05 1.9232349311e-04 4.6925956150e-21 -3.2694313711e-22 3.1670207568e-14"/>
+      <geom name="gear_base_visual" type="mesh" mesh="gear_base_vis_mesh" material="gear_base_base_pla" contype="0" conaffinity="0" group="1"/>
+      <geom name="gear_base_col_00" type="mesh" mesh="gear_base_col_mesh_00" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="gear_base_col_01" type="mesh" mesh="gear_base_col_mesh_01" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="gear_base_col_02" type="mesh" mesh="gear_base_col_mesh_02" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35"/>
+      <geom name="gear_base_col_prim_00" pos="0.000000 0.022301 0.020500" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="cylinder" size="0.009500 0.001500"/>
+      <geom name="gear_base_col_prim_01" pos="0.000000 0.064301 0.020500" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="cylinder" size="0.009500 0.001500"/>
+      <geom name="gear_base_col_prim_02" pos="0.000000 0.022301 0.032000" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="cylinder" size="0.005700 0.010000"/>
+      <geom name="gear_base_col_prim_03" pos="0.000000 0.064301 0.032000" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="cylinder" size="0.005700 0.010000"/>
+      <site name="hiveboard_socket_origin" pos="0 0 0" size="0.003"/>
+      <site name="hiveboard_mount_plane" pos="0.000000 0.043301 0.019000" size="0.003"/>
+      <body name="driver_gear_14t" pos="0.00000000 0.02230127 0.02230000">
+        <joint name="driver_gear_joint" type="hinge" axis="0.000000 0.000000 1.000000" damping="0.015000" frictionloss="0.010000" limited="false"/>
+        <inertial pos="0.00091012 0.00000000 0.00712739" mass="0.02500000" fullinertia="4.4885472246e-06 4.8134584969e-06 7.9320335359e-06 -1.6044507549e-22 -3.2702119616e-07 6.2612712385e-23"/>
+        <geom name="driver_gear_14t_visual" type="mesh" mesh="driver_gear_14t_vis_mesh" material="driver_gear_14t_driver_gear_pla" contype="0" conaffinity="0" group="1"/>
+        <geom name="driver_gear_14t_col_prim_00" pos="0.000000 0.000000 0.006000" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="cylinder" size="0.024000 0.006000"/>
+        <geom name="driver_gear_14t_col_prim_01" pos="0.015200 0.000000 0.021000" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="cylinder" size="0.004800 0.010000"/>
+      </body>
+      <body name="driven_gear_10t" pos="0.00000000 0.06430127 0.02230000">
+        <joint name="driven_gear_joint" type="hinge" axis="0.000000 0.000000 1.000000" damping="0.015000" frictionloss="0.010000" limited="false"/>
+        <inertial pos="0.00006086 0.00000000 0.00648514" mass="0.02000000" fullinertia="2.0896465144e-06 2.1017521675e-06 3.6008067226e-06 -7.2852829851e-19 -9.9986556297e-09 1.0381211997e-19"/>
+        <geom name="driven_gear_10t_visual" type="mesh" mesh="driven_gear_10t_vis_mesh" material="driven_gear_10t_driven_gear_pla" contype="0" conaffinity="0" group="1"/>
+        <geom name="driven_gear_10t_col_prim_00" pos="0.000000 0.000000 0.006000" contype="1" conaffinity="1" group="3" rgba="0.2 0.7 0.2 0.35" type="cylinder" size="0.017000 0.006000"/>
+      </body>
+    </body>
+  </worldbody>
+  <contact>
+    <exclude body1="driver_gear_14t" body2="gear_base"/>
+    <exclude body1="driven_gear_10t" body2="gear_base"/>
+    <exclude body1="driven_gear_10t" body2="driver_gear_14t"/>
+  </contact>
+  <equality>
+    <joint joint1="driven_gear_joint" joint2="driver_gear_joint" polycoef="0.0000000000 -1.4000000000 0 0 0" solref="0.004 1" solimp="0.99 0.999 0.0001"/>
+  </equality>
+</mujoco>

@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot name="nist_multi_peg_insertion">
+  <!-- HiveBoard v1.0 URDF | Units: SI (m, kg, kg*m^2) | Footprint: 1-hex (1 cell(s)) | Socket clearance X/Y per side: 0.1765/0.1530 mm | Board normal: +z -->
+  <link name="peg_block_base">
+    <inertial>
+      <origin xyz="-0.00002808 -0.00014020 0.01654105" rpy="0 0 0"/>
+      <mass value="0.05089038"/>
+      <inertia ixx="2.2976060304e-05" ixy="1.3777047391e-08" ixz="1.9234509349e-08" iyy="2.4578212927e-05" iyz="9.6029242247e-08" izz="3.3578338556e-05"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/peg_block_base_visual.obj" scale="1 1 1"/>
+      </geometry>
+      <material name="peg_block_base_base_pla">
+        <color rgba="0.3000 0.3800 0.4800 1.0"/>
+      </material>
+    </visual>
+    <collision name="peg_block_base_col_00">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/peg_block_base_col_00.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_01">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/peg_block_base_col_01.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_02">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/peg_block_base_col_02.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_03">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/peg_block_base_col_03.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_04">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/peg_block_base_col_04.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_05">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/peg_block_base_col_05.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_06">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/peg_block_base_col_06.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_07">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/peg_block_base_col_07.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_08">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/peg_block_base_col_08.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_09">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/peg_block_base_col_09.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_10">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/peg_block_base_col_10.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_11">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/peg_block_base_col_11.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_12">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/peg_block_base_col_12.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_13">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/peg_block_base_col_13.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_14">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/peg_block_base_col_14.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_15">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/peg_block_base_col_15.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_16">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/peg_block_base_col_16.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_17">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/peg_block_base_col_17.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_18">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/peg_block_base_col_18.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_19">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/peg_block_base_col_19.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_20">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/peg_block_base_col_20.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_21">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/peg_block_base_col_21.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_22">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/peg_block_base_col_22.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_prim_00">
+      <origin xyz="0.000000 0.000000 0.010000" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <box size="0.056000 0.048000 0.018000"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_prim_01">
+      <origin xyz="0.000000 0.013000 0.030000" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <box size="0.014000 0.022000 0.022000"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_prim_02">
+      <origin xyz="0.000000 -0.001000 0.030000" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <box size="0.056000 0.006000 0.022000"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_prim_03">
+      <origin xyz="0.008600 0.013000 0.030000" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <box size="0.003200 0.022000 0.022000"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_prim_04">
+      <origin xyz="0.024900 0.013000 0.030000" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <box size="0.006200 0.022000 0.022000"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_prim_05">
+      <origin xyz="0.016000 0.002850 0.030000" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <box size="0.011600 0.001700 0.022000"/>
+      </geometry>
+    </collision>
+    <collision name="peg_block_base_col_prim_06">
+      <origin xyz="0.016000 0.019650 0.030000" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <box size="0.011600 0.008700 0.022000"/>
+      </geometry>
+    </collision>
+  </link>
+  <link name="round_peg">
+    <inertial>
+      <origin xyz="-0.00000000 0.00000000 0.02101284" rpy="0 0 0"/>
+      <mass value="0.02000000"/>
+      <inertia ixx="2.6572893786e-06" ixy="-1.6526990902e-23" ixz="-6.1495780099e-23" iyy="2.6572893786e-06" iyz="6.0727082848e-23" izz="4.5361677468e-07"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/round_peg_visual.obj" scale="1 1 1"/>
+      </geometry>
+      <material name="round_peg_round_peg_pla">
+        <color rgba="0.8400 0.2800 0.2400 1.0"/>
+      </material>
+    </visual>
+    <collision name="round_peg_col_prim_00">
+      <origin xyz="0.000000 0.000000 0.011100" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <cylinder radius="0.006000" length="0.022200"/>
+      </geometry>
+    </collision>
+    <collision name="round_peg_col_prim_01">
+      <origin xyz="0.000000 0.000000 0.024200" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <cylinder radius="0.008500" length="0.004000"/>
+      </geometry>
+    </collision>
+    <collision name="round_peg_col_prim_02">
+      <origin xyz="0.000000 0.000000 0.032200" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <cylinder radius="0.006800" length="0.014000"/>
+      </geometry>
+    </collision>
+  </link>
+  <link name="square_peg">
+    <inertial>
+      <origin xyz="-0.00000000 -0.00000000 0.02065555" rpy="0 0 0"/>
+      <mass value="0.02000000"/>
+      <inertia ixx="2.6772524586e-06" ixy="-1.2596858214e-23" ixz="-4.8720201622e-23" iyy="2.6772524586e-06" iyz="3.0010162216e-23" izz="4.7297205985e-07"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/square_peg_visual.obj" scale="1 1 1"/>
+      </geometry>
+      <material name="square_peg_square_peg_pla">
+        <color rgba="0.2400 0.6400 0.4200 1.0"/>
+      </material>
+    </visual>
+    <collision name="square_peg_col_prim_00">
+      <origin xyz="0.000000 0.000000 0.011100" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <box size="0.011000 0.011000 0.022200"/>
+      </geometry>
+    </collision>
+    <collision name="square_peg_col_prim_01">
+      <origin xyz="0.000000 0.000000 0.024200" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <cylinder radius="0.008500" length="0.004000"/>
+      </geometry>
+    </collision>
+    <collision name="square_peg_col_prim_02">
+      <origin xyz="0.000000 0.000000 0.032200" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <cylinder radius="0.006800" length="0.014000"/>
+      </geometry>
+    </collision>
+  </link>
+  <link name="hex_peg">
+    <inertial>
+      <origin xyz="-0.00000000 -0.00000000 0.02051341" rpy="0 0 0"/>
+      <mass value="0.02000000"/>
+      <inertia ixx="2.6785728766e-06" ixy="-1.4599373321e-24" ixz="2.6643856311e-23" iyy="2.6785728730e-06" iyz="4.7082978961e-23" izz="4.7026825393e-07"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/hex_peg_visual.obj" scale="1 1 1"/>
+      </geometry>
+      <material name="hex_peg_hex_peg_pla">
+        <color rgba="0.8800 0.6600 0.1800 1.0"/>
+      </material>
+    </visual>
+    <collision name="hex_peg_col_00">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/hex_peg_col_00.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="hex_peg_col_prim_00">
+      <origin xyz="0.000000 0.000000 0.024200" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <cylinder radius="0.008500" length="0.004000"/>
+      </geometry>
+    </collision>
+    <collision name="hex_peg_col_prim_01">
+      <origin xyz="0.000000 0.000000 0.032200" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <cylinder radius="0.006800" length="0.014000"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="round_peg_joint" type="floating">
+    <origin xyz="-0.01600000 0.00950000 0.01915000" rpy="0.00000000 0.00000000 0.00000000"/>
+    <parent link="peg_block_base"/>
+    <child link="round_peg"/>
+  </joint>
+  <joint name="square_peg_joint" type="floating">
+    <origin xyz="0.01600000 0.00950000 0.01915000" rpy="0.00000000 0.00000000 0.00000000"/>
+    <parent link="peg_block_base"/>
+    <child link="square_peg"/>
+  </joint>
+  <joint name="hex_peg_joint" type="floating">
+    <origin xyz="0.00000000 -0.01150000 0.01915000" rpy="0.00000000 0.00000000 0.00000000"/>
+    <parent link="peg_block_base"/>
+    <child link="hex_peg"/>
+  </joint>
+  <link name="hiveboard_socket_origin"/>
+  <joint name="hiveboard_socket_origin_joint" type="fixed">
+    <parent link="peg_block_base"/>
+    <child link="hiveboard_socket_origin"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+  <link name="hiveboard_mount_plane"/>
+  <joint name="hiveboard_mount_plane_joint" type="fixed">
+    <parent link="peg_block_base"/>
+    <child link="hiveboard_mount_plane"/>
+    <origin xyz="0.000000 0.000000 0.015000" rpy="0 0 0"/>
+  </joint>
+</robot>

@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hiveboard-converter"
+version = "1.0.0"
+description = "Universal 3D Asset -> HiveBoard Converter supporting single- and multi-cell hexagonal bases, watertight printable STL, URDF, OpenUSD (Isaac Lab), and MuJoCo MJCF."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Junhao Chen", email = "yisuanwang@gmail.com" }]
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.12",
+    "trimesh>=4.4",
+    "manifold3d>=2.5",
+]
+
+[project.optional-dependencies]
+render = [
+    "matplotlib>=3.8",
+]
+sim = [
+    "mujoco>=3.0",
+    "usd-core>=24.0",
+]
+dev = [
+    "pytest>=8.0",
+    "matplotlib>=3.8",
+    "mujoco>=3.0",
+    "usd-core>=24.0",
+]
+
+[project.scripts]
+hiveboard-convert = "hiveboard_converter.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["hiveboard_converter*"]
+
+[tool.setuptools.package-data]
+hiveboard_converter = ["../assets/Base.stl"]

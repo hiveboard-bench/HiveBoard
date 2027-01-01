@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot name="nist_threaded_fastener">
+  <!-- HiveBoard v1.0 URDF | Units: SI (m, kg, kg*m^2) | Footprint: 1-hex (1 cell(s)) | Socket clearance X/Y per side: 0.1765/0.1530 mm | Board normal: +z -->
+  <link name="fastener_base">
+    <inertial>
+      <origin xyz="-0.00000000 0.00000000 0.01012651" rpy="0 0 0"/>
+      <mass value="0.03204524"/>
+      <inertia ixx="1.4255424305e-05" ixy="-1.5268004104e-18" ixz="1.9060606998e-17" iyy="1.4255511001e-05" iyz="-1.3744232725e-17" izz="2.3045275038e-05"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/fastener_base_visual.obj" scale="1 1 1"/>
+      </geometry>
+      <material name="fastener_base_base_pla">
+        <color rgba="0.3400 0.4200 0.5200 1.0"/>
+      </material>
+    </visual>
+    <collision name="fastener_base_col_00">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/fastener_base_col_00.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="fastener_base_col_prim_00">
+      <origin xyz="0.000000 0.000000 0.017500" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <cylinder radius="0.017000" length="0.005000"/>
+      </geometry>
+    </collision>
+    <collision name="fastener_base_col_prim_01">
+      <origin xyz="0.000000 0.000000 0.037000" rpy="0.000000 0.000000 0.000000"/>
+      <geometry>
+        <cylinder radius="0.008000" length="0.034000"/>
+      </geometry>
+    </collision>
+  </link>
+  <link name="rot_pivot">
+    <inertial>
+      <origin xyz="0.00000000 0.00000000 0.00000000" rpy="0 0 0"/>
+      <mass value="0.00500000"/>
+      <inertia ixx="1.0000000000e-06" ixy="0.0000000000e+00" ixz="0.0000000000e+00" iyy="1.0000000000e-06" iyz="0.0000000000e+00" izz="1.0000000000e-06"/>
+    </inertial>
+  </link>
+  <link name="m16_nut">
+    <inertial>
+      <origin xyz="0.00000000 0.00000000 0.00700000" rpy="0 0 0"/>
+      <mass value="0.02500000"/>
+      <inertia ixx="1.8410316412e-06" ixy="8.6874649784e-23" ixz="4.0602300949e-23" iyy="1.8410315782e-06" iyz="-2.5376438093e-23" izz="2.8653965528e-06"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/m16_nut_visual.obj" scale="1 1 1"/>
+      </geometry>
+      <material name="m16_nut_m16_nut_pla">
+        <color rgba="0.7600 0.5600 0.2200 1.0"/>
+      </material>
+    </visual>
+    <collision name="m16_nut_col_00">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/m16_nut_col_00.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="m16_nut_col_01">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/m16_nut_col_01.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="m16_nut_col_02">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/m16_nut_col_02.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="m16_nut_col_03">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/m16_nut_col_03.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="m16_nut_col_04">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/m16_nut_col_04.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+    <collision name="m16_nut_col_05">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="meshes/m16_nut_col_05.stl" scale="1 1 1"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="RevoluteJoint" type="revolute">
+    <origin xyz="0.00000000 0.00000000 0.02020000" rpy="0.00000000 0.00000000 0.00000000"/>
+    <parent link="fastener_base"/>
+    <child link="rot_pivot"/>
+    <axis xyz="0.000000 0.000000 1.000000"/>
+    <limit lower="0.000000" upper="69.115038" effort="50.0000" velocity="6.0000"/>
+    <dynamics damping="0.010000" friction="0.015000"/>
+  </joint>
+  <joint name="PrismaticJoint" type="prismatic">
+    <origin xyz="0.00000000 0.00000000 0.00000000" rpy="0.00000000 0.00000000 0.00000000"/>
+    <parent link="rot_pivot"/>
+    <child link="m16_nut"/>
+    <axis xyz="0.000000 0.000000 1.000000"/>
+    <limit lower="0.000000" upper="0.022000" effort="100.0000" velocity="1.0000"/>
+    <dynamics damping="0.050000" friction="0.030000"/>
+    <mimic joint="RevoluteJoint" multiplier="0.0003183099" offset="0.0000000000"/>
+  </joint>
+  <link name="hiveboard_socket_origin"/>
+  <joint name="hiveboard_socket_origin_joint" type="fixed">
+    <parent link="fastener_base"/>
+    <child link="hiveboard_socket_origin"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+  <link name="hiveboard_mount_plane"/>
+  <joint name="hiveboard_mount_plane_joint" type="fixed">
+    <parent link="fastener_base"/>
+    <child link="hiveboard_mount_plane"/>
+    <origin xyz="0.000000 0.000000 0.015000" rpy="0 0 0"/>
+  </joint>
+</robot>
